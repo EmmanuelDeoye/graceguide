@@ -188,7 +188,10 @@ function getPersonalizedRecommendations() {
 const pendingAIActions = {};
 
 function renderAskPage() {
-    DOM.pageContainer.innerHTML = `
+    // Shepherd lives in the floating overlay (js/shepherd-float.js), over whatever page is open.
+    const shepherdHost = document.getElementById('shepherd-panel') || DOM.pageContainer;
+    const voiceOn = window.ShepherdVoice && ShepherdVoice.isMode();
+    shepherdHost.innerHTML = `
         <div class="chat-container">
             <div class="chat-header">
                 <div class="chat-header-title">
@@ -196,14 +199,17 @@ function renderAskPage() {
                     ${AppState.shepherdPrivate ? '<i class="fas fa-lock shepherd-private-lock" title="Private: not saved"></i>' : ''}<span id="chat-conversation-title">${AppState.shepherdPrivate ? 'Private question' : AppState.currentConversationId ? escapeHtml(AppState.aiConversations.find(c => c.id === AppState.currentConversationId)?.title || 'Shepherd') : 'Shepherd'}</span>
                 </div>
                 <div class="chat-header-actions">
-                    <button class="icon-btn" id="chat-voice-btn" aria-label="Voice settings">
-                        <i class="fas fa-volume-high"></i>
+                    <button class="icon-btn chat-voice-mode ${voiceOn ? 'on' : ''}" id="chat-voice-btn" aria-label="${voiceOn ? 'Voice replies on' : 'Voice replies off'}" aria-pressed="${voiceOn ? 'true' : 'false'}" title="Voice replies: Shepherd reads each reply aloud">
+                        <i class="fas ${voiceOn ? 'fa-volume-high' : 'fa-volume-xmark'}"></i>
                     </button>
                     <button class="icon-btn" id="chat-new-btn" aria-label="New conversation">
                         <i class="fas fa-plus"></i>
                     </button>
                     <button class="icon-btn" id="chat-history-btn" aria-label="Conversation history">
                         <i class="fas fa-clock-rotate-left"></i>
+                    </button>
+                    <button class="icon-btn" id="chat-minimize-btn" aria-label="Minimise Shepherd" title="Minimise">
+                        <i class="fas fa-down-left-and-up-right-to-center"></i>
                     </button>
                 </div>
             </div>
@@ -231,7 +237,8 @@ function renderAskPage() {
 
     $('#chat-new-btn').addEventListener('click', startNewConversation);
     $('#chat-history-btn').addEventListener('click', showConversationHistory);
-    $('#chat-voice-btn').addEventListener('click', showVoicePickerSheet);
+    $('#chat-voice-btn').addEventListener('click', toggleVoiceReplyMode);
+    $('#chat-minimize-btn').addEventListener('click', () => { if (window.ShepherdFloat) ShepherdFloat.minimize(); });
 
     // Render existing chat history
     renderChatHistory();
@@ -254,9 +261,9 @@ function renderChatHistory() {
     chatMessages.innerHTML = AppState.aiChatHistory.map((msg, index) => `
         <div class="chat-message ${msg.role === 'user' ? 'user' : 'ai'}" id="chat-msg-${index}" data-index="${index}">
             ${msg.role === 'assistant' ? `
-                <button class="chat-listen-btn" id="listen-btn-${index}" onclick="toggleSpeakMessage(${index})" aria-label="Listen">
+                ${msg.streaming ? '' : `<button class="chat-listen-btn" id="listen-btn-${index}" onclick="toggleSpeakMessage(${index})" aria-label="Listen">
                     <i class="fas fa-volume-high"></i> <span>Listen</span>
-                </button>
+                </button>`}
             ` : ''}
             ${msg.role === 'user' && msg.replyTo ? `
                 <div class="msg-reply-quote">
@@ -264,7 +271,7 @@ function renderChatHistory() {
                     <div class="msg-reply-text">${escapeHtml(msg.replyTo.preview || '')}</div>
                 </div>
             ` : ''}
-            <div class="chat-message-body">${msg.role === 'user' ? renderRichMessageText(msg.content) : linkifyBibleReferences(formatAIText(msg.content))}</div>
+            <div class="chat-message-body">${msg.role === 'user' ? renderRichMessageText(msg.content) : (msg.streaming ? streamingBodyHTML(msg.content) : linkifyBibleReferences(formatAIText(msg.content)))}</div>
             ${msg.role === 'user' ? renderVerseCardsHTML(msg.content) : ''}
             ${msg.role === 'user' && msg.editedAt ? '<div class="msg-meta"><span class="msg-edited">edited</span></div>' : ''}
             ${msg.bibleRefs ? `
@@ -274,7 +281,7 @@ function renderChatHistory() {
             ` : ''}
             ${msg.action ? renderActionWidget(msg.action, msg.actionId) : ''}
             ${msg.crisis ? renderCrisisBanner(msg.crisis) : ''}
-            ${msg.role === 'assistant' ? `
+            ${msg.role === 'assistant' && !msg.streaming ? `
                 <div class="chat-message-toolbar">
                     <button class="icon-btn" onclick="copyMessageText(${index})" aria-label="Copy"><i class="fas fa-copy"></i></button>
                     <button class="icon-btn" onclick="shareMessageText(${index})" aria-label="Share"><i class="fas fa-share-nodes"></i></button>
@@ -284,6 +291,29 @@ function renderChatHistory() {
         </div>
     `).join('');
     hydrateVerseCards(chatMessages);
+    if (window.ShepherdVoice) ShepherdVoice.refreshButtons();
+}
+
+/** The visible part of a reply that is still arriving: never the machine-readable §ACTION§/§CRISIS§ lines. */
+function visibleReplyText(raw) { const i = String(raw || '').indexOf('§'); return i === -1 ? String(raw || '') : String(raw).slice(0, i); }
+function streamingBodyHTML(raw) {
+    const text = visibleReplyText(raw);
+    return (text.trim() ? formatAIText(text) : '') + '<span class="stream-caret" aria-hidden="true"></span>';
+}
+
+/** Voice replies on/off (Shepherd's header). When on, each reply is read aloud as it types out. */
+function toggleVoiceReplyMode() {
+    if (!window.ShepherdVoice) return;
+    const on = !ShepherdVoice.isMode();
+    ShepherdVoice.setMode(on);
+    const btn = document.getElementById('chat-voice-btn');
+    if (btn) {
+        btn.classList.toggle('on', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        btn.setAttribute('aria-label', on ? 'Voice replies on' : 'Voice replies off');
+        btn.innerHTML = `<i class="fas ${on ? 'fa-volume-high' : 'fa-volume-xmark'}"></i>`;
+    }
+    showToast(on ? 'Voice replies on: Shepherd will read each reply aloud.' : 'Voice replies off.', 'success');
 }
 
 function linkifyBibleReferences(html) {
@@ -465,27 +495,56 @@ async function sendChatMessage(override) {
     
     renderChatHistory();
     scrollChatToBottom();
-    
-    // Show typing indicator
-    const typingId = generateId();
-    const typingHTML = `
-        <div class="chat-message ai" id="${typingId}">
-            <div style="display: flex; gap: 4px;">
-                <span style="animation: pulse 1s infinite;">●</span>
-                <span style="animation: pulse 1s infinite 0.2s;">●</span>
-                <span style="animation: pulse 1s infinite 0.4s;">●</span>
-            </div>
-        </div>
-    `;
-    $('#chat-messages').insertAdjacentHTML('beforeend', typingHTML);
+
+    // Shepherd's reply types out as it arrives (streamed), and keeps going if Shepherd is folded away.
+    const replyMsg = { role: 'assistant', content: '', streaming: true, timestamp: Date.now() };
+    AppState.aiChatHistory.push(replyMsg);
+    const replyIndex = AppState.aiChatHistory.length - 1;
+    renderChatHistory();
     scrollChatToBottom();
-    
+    if (window.ShepherdFloat) ShepherdFloat.setBusy(true);
+    const speakAlong = window.ShepherdVoice && ShepherdVoice.isMode();
+    if (speakAlong) ShepherdVoice.startStream(replyIndex);
+    // Typewriter: the words on screen catch up with what has arrived at a steady pace
+    // (the network delivers in bursts), so the reply visibly types out.
+    let firstWords = true, received = '', shown = 0, streamDone = false, typedOut = null;
+    const typingFinished = new Promise(resolve => { typedOut = resolve; });
+    const paint = (text) => {
+        if (AppState.aiChatHistory[replyIndex] !== replyMsg) return; // the conversation was changed meanwhile
+        const body = document.querySelector(`#chat-msg-${replyIndex} .chat-message-body`);
+        if (body) body.innerHTML = streamingBodyHTML(text);
+        if (firstWords && text.trim()) { firstWords = false; scrollToMessageTop(replyIndex); }
+        else if (shepherdNearBottom()) scrollChatToBottom();
+    };
+    const typer = setInterval(() => {
+        const target = visibleReplyText(received);
+        if (shown < target.length) {
+            const gap = target.length - shown;
+            shown = Math.min(target.length, shown + Math.max(2, Math.ceil(gap / 7)));
+            paint(target.slice(0, shown));
+        } else if (streamDone) {
+            clearInterval(typer);
+            typedOut();
+        }
+    }, 28);
+    const onDelta = (soFar) => {
+        if (AppState.aiChatHistory[replyIndex] !== replyMsg) return;
+        received = soFar;
+        replyMsg.content = soFar;
+        if (speakAlong) ShepherdVoice.feed(replyIndex, visibleReplyText(soFar));
+    };
+
     try {
         // Call DeepSeek AI with the (possibly richer) API-facing text
-        const aiResponse = await callDeepSeekAI(apiText);
-
-        // Remove typing indicator
-        $(`#${typingId}`)?.remove();
+        let aiResponse;
+        try {
+            aiResponse = await callDeepSeekAI(apiText, onDelta);
+        } finally {
+            streamDone = true;
+        }
+        // Let the words finish typing out (quick catch-up) before the reply is finalised.
+        await Promise.race([typingFinished, new Promise(r => setTimeout(r, 4000))]);
+        clearInterval(typer);
 
         let actionId = null;
         if (aiResponse.action) {
@@ -493,9 +552,8 @@ async function sendChatMessage(override) {
             pendingAIActions[actionId] = aiResponse.action;
         }
 
-        // Add AI response
-        AppState.aiChatHistory.push({
-            role: 'assistant',
+        // The finished reply replaces the streaming one in place.
+        Object.assign(replyMsg, {
             content: aiResponse.text,
             bibleRefs: aiResponse.bibleRefs,
             action: aiResponse.action || null,
@@ -503,31 +561,43 @@ async function sendChatMessage(override) {
             crisis: aiResponse.crisis || null,
             timestamp: Date.now()
         });
-        
+        delete replyMsg.streaming;
+
         AppState.shepherdBusy = false;
-        renderChatHistory();
-        scrollToMessageTop(AppState.aiChatHistory.length - 1);
+        if (window.ShepherdFloat) { ShepherdFloat.setBusy(false); ShepherdFloat.replied(); }
+        if (AppState.aiChatHistory[replyIndex] === replyMsg) {
+            renderChatHistory();
+            if (speakAlong) ShepherdVoice.finish(replyIndex, aiResponse.text);
+        }
 
         // Save conversation to the database with a refined title
         saveCurrentConversation();
     } catch (error) {
+        clearInterval(typer);
         AppState.shepherdBusy = false;
-        // Remove typing indicator
-        $(`#${typingId}`)?.remove();
-        
+        if (window.ShepherdFloat) ShepherdFloat.setBusy(false);
+        if (speakAlong) ShepherdVoice.stop();
+
         showToast('Failed to get AI response', 'error');
         console.error('AI error:', error);
-        
-        // Add error message
-        AppState.aiChatHistory.push({
-            role: 'assistant',
-            content: "I'm having trouble connecting right now. Please try again in a moment.",
-            timestamp: Date.now()
-        });
-        
+
+        // The reply becomes the connection message (keeping anything that already arrived).
+        const got = visibleReplyText(replyMsg.content).trim();
+        replyMsg.content = got
+            ? got + "\n\n(The connection dropped before I finished. Please ask again.)"
+            : "I'm having trouble connecting right now. Please try again in a moment.";
+        delete replyMsg.streaming;
+        replyMsg.timestamp = Date.now();
+
         renderChatHistory();
-        scrollToMessageTop(AppState.aiChatHistory.length - 1);
+        scrollToMessageTop(replyIndex);
     }
+}
+
+/** True while the reader is at (or near) the bottom of the chat, so streaming can follow along without yanking them. */
+function shepherdNearBottom() {
+    const el = document.getElementById('chat-messages');
+    return !el || el.scrollHeight - el.scrollTop - el.clientHeight < 120;
 }
 
 function discussReflectionWithShepherd() {
@@ -671,15 +741,15 @@ function detectCrisisKeywords(text) {
     return null;
 }
 
-async function callDeepSeekAI(message) {
+async function callDeepSeekAI(message, onDelta) {
     const systemPrompt = `You are Shepherd, the AI-powered Christian companion inside the GraceGuide app. You are knowledgeable, compassionate, and biblically grounded. You reference the Bible when appropriate, provide specific verses, explain biblical context, encourage personal Bible study, and maintain a conversational, warm tone while remaining respectful. You distinguish between what Scripture says and areas where Christians may have different interpretations. You never present personal opinions as biblical facts.
 
 App feature knowledge: you are fully aware of every part of GraceGuide (the web app at graceguide.com.ng and the Android app, which work the same way) and can explain, guide, or answer questions about any of them:
-- Getting around: on a phone the bottom bar has Home, Shepherd and Space, and the menu (three lines, top left) has Bible, Community, Study Planner, Play & Learn, Chats, Talk to Someone, Settings and About Us. On a laptop or desktop the same links are always visible in a sidebar on the left. The bell (top right) opens notifications and the picture beside it opens My Profile. A dot on the menu icon means there are unread chats or forum messages.
-- Home: today's Daily Devotional, the Weekly Bible Quiz card, shortcuts to Read Bible, Study Planner and Play & Learn, Today's Reflection (which can be discussed with you), and a Play & Learn card.
+- Getting around: the app opens on Home. On a phone the bottom bar has Home, Challenge, Prayer (the Prayer Wall) and Space. Shepherd (you) is the floating dove button on every screen: it can be dragged to the left or right edge, tapping it opens Shepherd over the current page, and the minimise button in Shepherd's header (or the phone's Back) folds Shepherd back into the dove. Shepherd keeps working while folded away: the dove shows a turning ring while you are thinking and a dot when your reply is ready. The menu (three lines, top left) has Bible, Community, Study Planner, Chats, Talk to Someone, Settings and About Us, and a small GracePlay card at the bottom for the separate Bible games app. On a laptop or desktop the same links are always visible in a sidebar on the left. The bell (top right) opens notifications and the picture beside it opens My Profile. A dot on the menu icon means there are unread chats or forum messages. A dot on the Challenge tab means a new challenge is on, or there are challenge days to catch up.
+- Home: a greeting with the GraceGuide streak; Daily Bread (Today's Word with Amen and Status, and three small steps); today's Daily Devotional; a Together section (the monthly challenge, the Weekly Bible Quiz when one is coming or live, the Prayer Wall, streaks with Brethren); and a Keep growing section (shortcuts to Read Bible, Study Planner and Shepherd, Today's Reflection, which can be discussed with you, and a GracePlay card for the Bible games app).
 - Bible: a full Bible reader (KJV, NLT, MSG, AMP) with bookmarking, highlighting, notes, and font size controls. Pick a book, then a chapter, then a verse to jump straight to it. Verses can be selected to share, save or ask you about.
 - Daily Devotional: a fresh devotional every day with a verse, a prayer and prayer points. Its length (Auto, Short, Moderate or Long) is chosen in Settings. Marking it done builds the Devotion streak. It can be shared or discussed with you.
-- Shepherd: this AI chat itself, for questions, prayer, study help, and encouragement. A new conversation shows shortcuts to Read Bible, Study Planner and Play & Learn. Conversations are saved and can be reopened, renamed or deleted from the history button; replies can be listened to, copied, shared or posted to Space. Long-press a sent prompt to edit, copy, retry, share, or delete it.
+- Shepherd: this AI chat itself, for questions, prayer, study help, and encouragement. Replies appear word by word as you write them. Every reply can be read aloud in your voice (a warm male voice) with Listen, and paused and continued from where it stopped; the speaker button in Shepherd's header turns on voice replies, so each reply is read aloud automatically as it appears. A new conversation shows shortcuts to Read Bible and Study Planner, and "Ask a private question" (not saved). Conversations are saved and can be reopened, renamed or deleted from the history button; replies can be listened to, copied, shared or posted to Space. Long-press a sent prompt to edit, copy, retry, share, or delete it.
 - Space: a devotional social feed where users post testimonies/thoughts, notes, study plans, or video links as swipeable cards. It has two arrangements, Latest (newest first, the default) and For you (by the reader's interests). Other users can react with "Amen" (like), comment, save, or share a post. Users build a daily posting streak (a flame counter) by posting at least once per day. Anyone can copy a shared study plan from Space straight into their own Study Planner via an "Add to My Study Plan" button.
 - Community: two tabs. Forums are topic-based group chats users can create or join; messages can be replied to, edited, or deleted, and typed Bible references show the verse. Users lists other members, with search, so people can view a profile and send a Brethren request.
 - Study Planner: day-by-day Bible reading plans (AI-generated or custom) with passages, topics, reflection questions, prayer points, progress tracking, and a weekly view of study days.
@@ -722,7 +792,9 @@ A §CRISIS§ line can appear together with or instead of an §ACTION§ line, eac
     // this conversation, not just the latest message in isolation.
     // (The newest entry is the prompt being sent right now — it's passed
     // separately below, so leave it out here instead of sending it twice.)
+    // (A reply still streaming in is not part of the history sent.)
     const recentHistory = AppState.aiChatHistory
+        .filter(m => !m.streaming)
         .slice(0, -1)
         .slice(-12)
         .filter(m => m.role === 'user' || m.role === 'assistant')
@@ -743,16 +815,16 @@ A §CRISIS§ line can appear together with or instead of an §ACTION§ line, eac
                 { role: 'user', content: message }
             ],
             temperature: 0.7,
-            max_tokens: 600
+            max_tokens: 600,
+            stream: typeof onDelta === 'function'
         })
     });
-    
+
     if (!response.ok) {
         throw new Error('AI API request failed');
     }
-    
-    const data = await response.json();
-    const rawText = data.choices[0].message.content;
+
+    const rawText = typeof onDelta === 'function' ? await readDeepSeekStream(response, onDelta) : (await response.json()).choices[0].message.content;
 
     const { cleanText, action, crisis } = extractAIMeta(rawText);
 
@@ -768,6 +840,41 @@ A §CRISIS§ line can appear together with or instead of an §ACTION§ line, eac
         action,
         crisis: crisis || localCrisis
     };
+}
+
+/** Reads DeepSeek's streamed answer (server-sent events), calling onDelta(textSoFar) as words arrive. */
+async function readDeepSeekStream(response, onDelta) {
+    if (!response.body || !response.body.getReader) {
+        const data = await response.json();
+        const text = data.choices[0].message.content;
+        onDelta(text);
+        return text;
+    }
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '', text = '', lastPaint = 0;
+    for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        let nl;
+        while ((nl = buffer.indexOf('\n')) !== -1) {
+            const line = buffer.slice(0, nl).trim();
+            buffer = buffer.slice(nl + 1);
+            if (!line.startsWith('data:')) continue;
+            const payload = line.slice(5).trim();
+            if (payload === '[DONE]') continue;
+            try {
+                const delta = JSON.parse(payload).choices?.[0]?.delta?.content;
+                if (delta) text += delta;
+            } catch (e) { /* a keep-alive or partial line */ }
+        }
+        const now = Date.now();
+        if (now - lastPaint > 40) { lastPaint = now; onDelta(text); }
+    }
+    onDelta(text);
+    if (!text) throw new Error('Empty AI reply');
+    return text;
 }
 
 /* ---- Structured (non-markdown) rendering for AI replies ---- */
@@ -848,163 +955,30 @@ function stripMarkdownForSpeech(raw) {
 }
 
 /* ============================================
-   VOICE (Text-to-Speech for Shepherd's replies)
+   VOICE (Shepherd reads his replies aloud)
    ============================================ */
-// Uses only the browser's free, built-in Web Speech API (SpeechSynthesis) —
-// no paid/cloud service or API key required. Personas are matched to
-// on-device voices by gender/name hints at speak-time, so the exact voice
-// heard can vary by browser/OS, but the set always includes at least one
-// male and one female option.
-const SHEPHERD_VOICES = [
-    { id: 'david', label: 'David', gender: 'Male', description: 'Warm, steady male voice' },
-    { id: 'aria', label: 'Aria', gender: 'Female', description: 'Warm, steady female voice' },
-    { id: 'daniel', label: 'Daniel', gender: 'Male', description: 'Calm, measured male voice' },
-    { id: 'grace', label: 'Grace', gender: 'Female', description: 'Gentle, encouraging female voice' }
-];
+// Since 1.9.6 Shepherd has one voice: Google's male "Charon", the same as Paddi and
+// Rehablix (js/shepherd-voice.js). The browser's own robotic voices are no longer used;
+// these names stay so every existing caller keeps working.
 
-let availableVoices = [];
-let currentSpeakingIndex = null;
-
-function getSelectedVoiceOption() {
-    const savedId = localStorage.getItem('graceguide_voice_id');
-    return SHEPHERD_VOICES.find(v => v.id === savedId) || SHEPHERD_VOICES.find(v => v.id === AppState.selectedVoiceId) || SHEPHERD_VOICES[0];
-}
-
-function initVoices() {
-    AppState.selectedVoiceId = localStorage.getItem('graceguide_voice_id') || SHEPHERD_VOICES[0].id;
-
-    if (window.speechSynthesis) {
-        const loadBrowserVoices = () => { availableVoices = window.speechSynthesis.getVoices() || []; };
-        loadBrowserVoices();
-        window.speechSynthesis.onvoiceschanged = loadBrowserVoices;
-    }
-}
-
-// Picks the best available on-device voice for a persona's gender. Falls
-// back gracefully so a male voice is always available if the device has
-// one at all — same for female.
-function pickBrowserVoiceForGender(gender) {
-    if (availableVoices.length === 0) return null;
-    const englishVoices = availableVoices.filter(v => v.lang?.toLowerCase().startsWith('en'));
-    const pool = englishVoices.length ? englishVoices : availableVoices;
-
-    const femaleHints = ['female', 'samantha', 'victoria', 'aria', 'jenny', 'zira', 'susan', 'karen', 'moira', 'grace', 'fiona'];
-    const maleHints = ['male', 'david', 'guy', 'daniel', 'alex', 'fred', 'george', 'mark', 'james'];
-    const hints = gender === 'Male' ? maleHints : femaleHints;
-
-    const match = pool.find(v => hints.some(h => v.name.toLowerCase().includes(h)));
-    return match || pool[0];
-}
+function initVoices() { /* nothing to prepare: the voice loads when first used */ }
 
 function stopSpeaking() {
-    if (window.speechSynthesis) window.speechSynthesis.cancel();
-    if (currentSpeakingIndex !== null) {
-        const btn = document.getElementById(`listen-btn-${currentSpeakingIndex}`);
-        if (btn) btn.classList.remove('speaking');
-    }
-    currentSpeakingIndex = null;
+    if (window.ShepherdVoice) ShepherdVoice.stop();
 }
 
+/** Listen / Pause / Play on a reply: continues from where it was paused. */
 async function toggleSpeakMessage(index) {
-    if (currentSpeakingIndex === index) {
-        stopSpeaking();
-        return;
-    }
-    stopSpeaking();
-
     const msg = AppState.aiChatHistory[index];
-    if (!msg) return;
-
-    const text = stripMarkdownForSpeech(msg.content);
-    if (!text) return;
-
-    if (!window.speechSynthesis) {
-        showToast('Voice playback is not supported on this device', 'warning');
-        return;
-    }
-
-    const voice = getSelectedVoiceOption();
-    const btn = document.getElementById(`listen-btn-${index}`);
-
-    currentSpeakingIndex = index;
-    if (btn) btn.classList.add('speaking');
-
-    const onDone = () => {
-        if (btn) btn.classList.remove('speaking');
-        if (currentSpeakingIndex === index) currentSpeakingIndex = null;
-    };
-
-    try {
-        const utterance = new SpeechSynthesisUtterance(text);
-        const browserVoice = pickBrowserVoiceForGender(voice.gender);
-        if (browserVoice) utterance.voice = browserVoice;
-        utterance.rate = 0.96;
-        utterance.pitch = voice.gender === 'Male' ? 0.9 : 1.05;
-        utterance.onend = onDone;
-        utterance.onerror = onDone;
-        window.speechSynthesis.speak(utterance);
-    } catch (error) {
-        console.error('TTS error:', error);
-        showToast('Voice playback failed', 'error');
-        onDone();
-    }
+    if (!msg || !window.ShepherdVoice) return;
+    ShepherdVoice.toggle(index, msg.content);
 }
 
-function showVoicePickerSheet() {
-    const renderVoiceList = () => SHEPHERD_VOICES.map(v => `
-        <div class="voice-option ${v.id === getSelectedVoiceOption().id ? 'active' : ''}" data-voice-id="${v.id}">
-            <div class="voice-option-info" onclick="selectVoice('${v.id}')">
-                <div class="voice-option-name">${v.label} <span style="font-weight:400; color: var(--text-slate);">— ${v.gender}</span></div>
-                <div class="voice-option-lang">${v.description}</div>
-            </div>
-            <button class="icon-btn" onclick="previewVoice('${v.id}')" aria-label="Preview voice">
-                <i class="fas fa-play"></i>
-            </button>
-            <i class="fas fa-check voice-selected-check"></i>
-        </div>
-    `).join('');
-
-    showSheet(`
-        <h3 style="margin-bottom: 4px;">Shepherd's Voice</h3>
-        <p class="text-muted" style="font-size: 13px; margin-bottom: 16px;">Choose how AI replies sound when read aloud. Voices use your device's built-in speech engine and are always free.</p>
-        <div id="voice-options-list">${renderVoiceList()}</div>
-    `);
-}
-
-function selectVoice(voiceId) {
-    AppState.selectedVoiceId = voiceId;
-    localStorage.setItem('graceguide_voice_id', voiceId);
-
-    $$('.voice-option').forEach(el => {
-        el.classList.toggle('active', el.dataset.voiceId === voiceId);
-    });
-
-    showToast('Voice updated', 'success');
-}
-
-async function previewVoice(voiceId) {
-    stopSpeaking();
-    const voice = SHEPHERD_VOICES.find(v => v.id === voiceId);
-    if (!voice) return;
-
-    if (!window.speechSynthesis) {
-        showToast('Voice playback is not supported on this device', 'warning');
-        return;
-    }
-
-    const sampleText = "Peace be with you. This is how I'll sound.";
-
-    try {
-        const utterance = new SpeechSynthesisUtterance(sampleText);
-        const browserVoice = pickBrowserVoiceForGender(voice.gender);
-        if (browserVoice) utterance.voice = browserVoice;
-        utterance.rate = 0.96;
-        utterance.pitch = voice.gender === 'Male' ? 0.9 : 1.05;
-        window.speechSynthesis.speak(utterance);
-    } catch (error) {
-        console.error('Voice preview error:', error);
-        showToast('Could not preview this voice', 'error');
-    }
+/** Shepherd's header speaker button: voice replies on/off (there is one voice, so no picker). */
+function showVoicePickerSheet() { toggleVoiceReplyMode(); }
+function selectVoice() { /* one voice only */ }
+function previewVoice() {
+    if (window.ShepherdVoice) ShepherdVoice.toggle(-1, "Peace be with you. This is how I'll sound.");
 }
 
 /* ---- AI-triggered action widgets ---- */

@@ -79,6 +79,20 @@
     .home-container > .flex.gap-2 { grid-column: 1 / -1; }
     .home-container > .flex.gap-2 .btn { padding: 12px 22px; font-size: var(--text-sm); }
     .home-container > .card:not(.shepherd-promo-card):not(.gg-play-card) { grid-column: 1 / -1; }
+    /* 1.9.6 Home: greeting, section headings and shortcuts span the width; Together's cards sit two by two */
+    .home-container > .home-greeting,
+    .home-container > .home-section-title,
+    .home-container > .home-shortcuts,
+    .home-container > .home-together,
+    .home-container > .gg-play-card { grid-column: 1 / -1; }
+    .home-container > .home-section-title { margin: 8px 4px -8px !important; }
+    /* With no devotional beside it (not loaded, or already done), Today's Word and Daily Bread sit side by side */
+    .home-container > #home-daily-bread:has(+ #home-devotional-slot-top:empty) { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-lg); align-items: stretch; }
+    .home-container > #home-daily-bread:has(+ #home-devotional-slot-top:empty) > * { margin-bottom: 0 !important; }
+    .home-together { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-lg); }
+    .home-together > .home-section-title { grid-column: 1 / -1; margin: 8px 4px -8px; }
+    .home-together > :empty { display: none; }
+    .home-together > div > .card { margin-bottom: 0 !important; height: 100%; }
 
     /* ---- Shepherd ---- */
     .chat-container { max-width: 920px; padding: var(--spacing-lg) var(--spacing-xl); }

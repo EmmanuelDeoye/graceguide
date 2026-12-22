@@ -80,16 +80,16 @@
                     <button id="drawer-close" class="icon-btn"><i class="fas fa-times"></i></button>
                 </div>
                 <nav class="drawer-nav">
-                    <!-- Laptops and desktops: the bottom bar's three pages live here instead (css/desktop.css). -->
+                    <!-- Laptops and desktops: the bottom bar's four pages live here instead (css/desktop.css).
+                         Shepherd is the floating button on every screen. -->
                     <a href="#/home" class="drawer-link desktop-only" data-route="home"><i class="fas fa-home"></i> Home</a>
-                    <a href="#/ask" class="drawer-link desktop-only" data-route="ask"><i class="fas fa-dove"></i> Shepherd</a>
+                    <a href="#/challenge" class="drawer-link desktop-only" data-route="challenge"><i class="fas fa-flag-checkered"></i> Challenge <span class="drawer-badge-dot challenge-nav-dot hidden"></span></a>
+                    <a href="#/prayer-wall" class="drawer-link desktop-only" data-route="prayer-wall"><i class="fas fa-hands-praying"></i> Prayer Wall</a>
                     <a href="#/space" class="drawer-link desktop-only" data-route="space"><i class="fas fa-compass"></i> Space</a>
                     <span class="drawer-divider"></span>
                     <a href="#/bible" class="drawer-link" data-route="bible"><i class="fas fa-book-bible"></i> Bible</a>
-                    <a href="#/prayer-wall" class="drawer-link" data-route="prayer-wall"><i class="fas fa-hands-praying"></i> Prayer Wall</a>
                     <a href="#/community" class="drawer-link" data-route="community"><i class="fas fa-users"></i> Community <span id="drawer-badge-community" class="drawer-badge-dot hidden"></span></a>
                     <a href="#/planner" class="drawer-link" data-route="planner"><i class="fas fa-calendar-check"></i> Study Planner</a>
-                    <a href="/play/" class="drawer-link" target="_blank" rel="noopener"><i class="fas fa-gamepad"></i> Bible Games <span class="drawer-new-pill">GraceGuide Play</span></a>
                     <a href="#/messages" class="drawer-link" data-route="messages"><i class="fas fa-comment-dots"></i> Chats <span id="drawer-badge-messages" class="drawer-badge-dot hidden"></span></a>
                     <a href="#/talk-to-someone" class="drawer-link drawer-link-support" data-route="talk-to-someone"><i class="fas fa-hand-holding-heart"></i> Talk to Someone</a>
                     <a href="#/settings" class="drawer-link" data-route="settings"><i class="fas fa-cog"></i> Settings</a>
@@ -97,6 +97,12 @@
                     <a href="admin.html" id="drawer-link-admin" class="drawer-link hidden" target="_blank" rel="noopener"><i class="fas fa-user-shield"></i> Admin Dashboard</a>
                 </nav>
                 <div class="drawer-footer">
+                    <!-- The Bible games are a separate app: a small card, not a GraceGuide page. -->
+                    <a href="/play/" class="graceplay-card" target="_blank" rel="noopener" aria-label="Open GracePlay, the Bible games app">
+                        <span class="graceplay-icon"><i class="fas fa-gamepad"></i></span>
+                        <span class="graceplay-text"><strong>GracePlay</strong><small>Bible games · opens separately</small></span>
+                        <i class="fas fa-arrow-up-right-from-square graceplay-go"></i>
+                    </a>
                     <button id="drawer-install-btn" class="btn btn-primary btn-sm btn-block hidden" style="margin-bottom: 8px;">
                         <i class="fas fa-download"></i> Install App
                     </button>
@@ -110,22 +116,35 @@
             </main>
 
             <!-- Bottom Navigation -->
-            <nav id="bottom-nav" class="bottom-nav bottom-nav-3">
+            <nav id="bottom-nav" class="bottom-nav bottom-nav-4">
                 <a href="#/home" class="nav-item" data-route="home">
                     <i class="fas fa-home"></i>
                     <span>Home</span>
                 </a>
-                <a href="#/ask" class="nav-item nav-center" data-route="ask">
-                    <div class="nav-center-circle">
-                        <i class="fas fa-dove"></i>
-                    </div>
-                    <span>Shepherd</span>
+                <a href="#/challenge" class="nav-item" data-route="challenge">
+                    <span class="nav-icon-wrap"><i class="fas fa-flag-checkered"></i><span class="nav-dot challenge-nav-dot hidden"></span></span>
+                    <span>Challenge</span>
+                </a>
+                <a href="#/prayer-wall" class="nav-item" data-route="prayer-wall">
+                    <i class="fas fa-hands-praying"></i>
+                    <span>Prayer</span>
                 </a>
                 <a href="#/space" class="nav-item" data-route="space">
                     <i class="fas fa-compass"></i>
                     <span>Space</span>
                 </a>
             </nav>
+
+            <!-- Shepherd: a floating button on every screen (drag it to the left or right edge).
+                 Tapping it opens Shepherd over the current page; minimising folds it back into the button. -->
+            <button id="shepherd-fab" class="shepherd-fab" type="button" aria-label="Open Shepherd">
+                <i class="fas fa-dove"></i>
+                <span class="shepherd-fab-ring" aria-hidden="true"></span>
+                <span class="shepherd-fab-dot hidden" aria-hidden="true"></span>
+            </button>
+            <div id="shepherd-overlay" class="shepherd-overlay" aria-hidden="true">
+                <div id="shepherd-panel" class="shepherd-panel"></div>
+            </div>
 
             <!-- Toast Container -->
             <div id="toast-container" class="toast-container"></div>
@@ -157,6 +176,8 @@
     <script src="js/quiz.js?v=1.9.6"></script>
     <script src="js/sharecards.js?v=1.9.6"></script>
     <script src="js/challenge.js?v=1.9.6"></script>
+    <script src="js/shepherd-voice.js?v=1.9.6"></script>
+    <script src="js/shepherd-float.js?v=1.9.6"></script>
     <script src="js/pwa.js?v=1.9.6"></script>
 </body>
 </html>

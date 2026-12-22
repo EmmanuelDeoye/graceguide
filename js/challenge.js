@@ -50,6 +50,7 @@
             }
         } catch (e) { C.def = C.def || null; }
         C.loaded = true;
+        root.refreshChallengeNavDot();
         return C;
     };
 
@@ -129,7 +130,33 @@
         } catch (e) { /* retried the next time the chapter is read */ }
     };
 
+    /**
+     * The Challenge tab's dot (bottom bar, and the desktop menu): gold when a challenge is on that
+     * I haven't joined; terracotta when I have joined but missed days I can still catch up.
+     */
+    root.challengeNavState = function () {
+        var def = C.def;
+        if (!def || !visible(def)) return null;
+        var n = dayNumber(def);
+        if (!C.mine) return n <= def.days ? 'new' : null;
+        if (C.mine.finishedAt || n < 2) return null;
+        var missed = 0;
+        for (var d = 1; d <= Math.min(n - 1, def.days); d++) if (!(C.mine.days && C.mine.days[d])) missed++;
+        return missed > 0 ? 'behind' : null;
+    };
+    root.refreshChallengeNavDot = function () {
+        var state = root.challengeNavState();
+        document.querySelectorAll('.challenge-nav-dot').forEach(function (dot) {
+            dot.classList.toggle('hidden', !state);
+            dot.classList.toggle('new', state === 'new');
+            dot.classList.toggle('behind', state === 'behind');
+        });
+        var tab = document.querySelector('.nav-item[data-route="challenge"]');
+        if (tab) tab.setAttribute('aria-label', 'Challenge' + (state === 'new' ? ' (a new challenge is on)' : state === 'behind' ? ' (days to catch up)' : ''));
+    };
+
     function refreshAll() {
+        root.refreshChallengeNavDot();
         root.refreshChallengeHome();
         if (AppState.currentRoute === 'challenge') root.renderChallengePage();
     }

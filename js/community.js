@@ -2860,6 +2860,11 @@ function initEventListeners() {
             closeDrawer(true);
             return;
         }
+        // Back while Shepherd is open folds it back into the floating button (the page stays as it was).
+        if (AppState.shepherdOpen && window.ShepherdFloat) {
+            ShepherdFloat.minimize(true);
+            return;
+        }
 
         if (!authReady) return;
 

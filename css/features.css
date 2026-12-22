@@ -2437,3 +2437,109 @@
 .finisher-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; justify-content: center; }
 .finisher-chip { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: rgba(199,166,90,0.16); color: var(--gold-dark); border: 1px solid rgba(199,166,90,0.35); }
 [data-theme="dark"] .finisher-chip { color: var(--gold-light); }
+/* ============================================
+   1.9.6 — floating Shepherd, four-tab bar, tidier Home
+   ============================================ */
+
+/* ---- Floating Shepherd button (js/shepherd-float.js) ---- */
+.shepherd-fab {
+    position: fixed; left: 0; top: 0; z-index: 150;
+    width: clamp(52px, 14vw, 62px); height: clamp(52px, 14vw, 62px);
+    border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.9);
+    background: var(--primary-deep-olive); color: #fff;
+    display: grid; place-items: center; font-size: clamp(20px, 5.6vw, 24px);
+    box-shadow: 0 10px 24px rgba(48, 72, 58, 0.38), 0 2px 6px rgba(0, 0, 0, 0.12);
+    cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+    transition: left 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), top 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.25s ease, opacity 0.25s ease;
+}
+.shepherd-fab.no-anim { transition: transform 0.25s ease, opacity 0.25s ease; }
+.shepherd-fab.dragging { transition: none; cursor: grabbing; transform: scale(1.08); box-shadow: 0 16px 34px rgba(48, 72, 58, 0.45); }
+.shepherd-fab:active:not(.dragging) { transform: scale(0.94); }
+.shepherd-fab.hidden-for-overlay { opacity: 0; transform: scale(0.4); pointer-events: none; }
+[data-theme="dark"] .shepherd-fab { border-color: rgba(255, 255, 255, 0.18); background: #3d5c4a; }
+.shepherd-fab-ring { position: absolute; inset: -7px; border-radius: 50%; border: 3px solid transparent; pointer-events: none; }
+.shepherd-fab.thinking .shepherd-fab-ring { border-top-color: var(--accent-muted-gold); border-right-color: rgba(199, 166, 90, 0.35); animation: fabSpin 0.9s linear infinite; }
+@keyframes fabSpin { to { transform: rotate(360deg); } }
+.shepherd-fab.speaking { animation: fabBreathe 1.6s ease-in-out infinite; }
+@keyframes fabBreathe { 50% { box-shadow: 0 0 0 9px rgba(199, 166, 90, 0.25), 0 10px 24px rgba(48, 72, 58, 0.38); } }
+.shepherd-fab-dot { position: absolute; top: 0; right: 0; width: 15px; height: 15px; border-radius: 50%; background: var(--accent-terracotta); border: 2px solid #fff; }
+.shepherd-fab.on-left .shepherd-fab-dot { right: auto; left: 0; }
+.shepherd-fab-dot.hidden { display: none; }
+@media (min-width: 1024px) { .shepherd-fab { width: 60px; height: 60px; font-size: 24px; } }
+@media (prefers-reduced-motion: reduce) { .shepherd-fab, .shepherd-overlay { transition: none !important; } .shepherd-fab.thinking .shepherd-fab-ring { animation-duration: 2.5s; } }
+
+/* ---- Shepherd overlay: grows out of the button, folds back into it ---- */
+.shepherd-overlay {
+    position: fixed; inset: 0; z-index: 260;
+    background: var(--bg-warm-ivory);
+    clip-path: circle(0px at var(--cx, 90%) var(--cy, 85%));
+    visibility: hidden; pointer-events: none;
+    transition: clip-path 0.42s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 0.42s;
+}
+.shepherd-overlay.open {
+    clip-path: circle(150vmax at var(--cx, 90%) var(--cy, 85%));
+    visibility: visible; pointer-events: auto;
+    transition: clip-path 0.42s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s;
+}
+.shepherd-panel { position: absolute; inset: 0; }
+.shepherd-overlay .chat-container {
+    position: absolute !important;
+    top: var(--safe-top, 0px) !important; bottom: 0 !important; left: 0; right: 0;
+    padding-bottom: calc(var(--spacing-md) + env(safe-area-inset-bottom, 0px));
+}
+.shepherd-overlay .chat-header-actions { display: flex; align-items: center; gap: 2px; }
+.chat-voice-mode.on { color: var(--accent-terracotta); }
+#chat-minimize-btn i { transform: rotate(0deg); }
+
+/* streamed replies type out with a soft caret */
+.stream-caret { display: inline-block; width: 8px; height: 1.05em; margin-left: 2px; vertical-align: -0.15em; border-radius: 2px; background: var(--accent-muted-gold); animation: caretBlink 0.9s steps(2, start) infinite; }
+@keyframes caretBlink { to { visibility: hidden; } }
+.chat-listen-btn.paused { color: var(--accent-terracotta); border-color: rgba(200, 117, 82, 0.5); }
+[data-theme="dark"] .chat-listen-btn:not(.speaking) { color: var(--accent-muted-gold); border-color: rgba(199, 166, 90, 0.4); }
+
+/* ---- Four-tab bottom bar with the Challenge dot ---- */
+.bottom-nav-4 { justify-content: space-around; padding-left: 8px; padding-right: 8px; }
+.bottom-nav-4 .nav-item { font-size: 0.72rem; flex: 1; }
+.bottom-nav-4 .nav-item i { font-size: 1.3rem; }
+.nav-icon-wrap { position: relative; display: inline-flex; }
+.nav-dot { position: absolute; top: -3px; right: -7px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--card-white); }
+.challenge-nav-dot.new { background: var(--accent-muted-gold); }
+.challenge-nav-dot.behind { background: var(--accent-terracotta); }
+.challenge-nav-dot.hidden { display: none; }
+.drawer-link .challenge-nav-dot { position: static; margin-left: auto; }
+
+/* ---- GracePlay: a small card at the foot of the menu (a separate app, not a GraceGuide page) ---- */
+.graceplay-card { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 10px; border-radius: 14px; text-decoration: none; color: var(--text-charcoal); background: rgba(48, 72, 58, 0.06); border: 1px solid rgba(48, 72, 58, 0.12); }
+.graceplay-card:hover { background: rgba(48, 72, 58, 0.1); }
+.graceplay-icon { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-terracotta); color: #fff; font-size: 14px; flex-shrink: 0; }
+.graceplay-text { display: flex; flex-direction: column; flex: 1; min-width: 0; line-height: 1.2; }
+.graceplay-text strong { font-size: 14px; }
+.graceplay-text small { font-size: 11px; color: var(--text-slate); }
+.graceplay-go { font-size: 11px; color: var(--text-slate); }
+[data-theme="dark"] .graceplay-card { background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.08); }
+
+/* ---- Home: greeting, sections, shortcuts ---- */
+.home-greeting { margin: 2px 2px 14px; }
+.home-hello { font-family: var(--font-display); font-size: 25px; line-height: 1.2; margin-bottom: 8px; }
+.home-greeting .gg-streak-row { margin-bottom: 0; }
+.home-section-title { font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-slate); margin: 22px 4px 10px; }
+.home-shortcuts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+.home-shortcut { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 6px; border-radius: 16px; border: 1px solid var(--glass-edge, rgba(48, 72, 58, 0.12)); background: var(--glass-sheen, none), var(--glass-card, var(--card-white)); box-shadow: var(--glass-shine, none), 0 6px 18px rgba(48, 72, 58, 0.07); font: inherit; font-size: 12.5px; font-weight: 600; color: var(--text-charcoal); cursor: pointer; }
+.home-shortcut i { font-size: 18px; color: var(--primary-deep-olive); }
+[data-theme="dark"] .home-shortcut i { color: var(--accent-muted-gold); }
+/* ---- Shepherd's replies read like a normal AI answer: full width, no card (1.9.6) ---- */
+.chat-message.ai {
+    max-width: 100%;
+    width: 100%;
+    background: transparent;
+    box-shadow: none;
+    border: none;
+    border-radius: 0;
+    padding: 4px 2px;
+}
+.chat-message.ai .chat-message-body { font-size: 15.5px; line-height: 1.7; }
+.chat-message.ai .chat-message-toolbar { border-top: none; padding-top: 2px; }
+.chat-message.ai.msg-selected { box-shadow: none; background: rgba(199, 166, 90, 0.10); border-radius: 12px; }
+[data-theme="dark"] .chat-message.ai { background: transparent; }
+/* The Together heading waits until something under it has loaded (nothing shows for guests). */
+.home-together:not(:has(> div:not(:empty))) { display: none; }

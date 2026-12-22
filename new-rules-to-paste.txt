@@ -1,0 +1,96 @@
+﻿"prayerWall":  {
+                       ".read":  "auth != null",
+                       ".indexOn":  [
+                                        "createdAt",
+                                        "expiresAt"
+                                    ],
+                       "$id":  {
+                                   ".write":  "auth != null \u0026\u0026 ((!data.exists() \u0026\u0026 newData.exists() \u0026\u0026 (newData.child(\u0027anon\u0027).val() == true || newData.child(\u0027uid\u0027).val() == auth.uid)) || (data.exists() \u0026\u0026 (root.child(\u0027prayerWallOwners\u0027).child($id).val() == auth.uid || root.child(\u0027admins\u0027).child(auth.uid).exists() || auth.token.email == \u0027godledtech@gmail.com\u0027)))",
+                                   ".validate":  "newData.hasChildren([\u0027text\u0027, \u0027anon\u0027, \u0027createdAt\u0027, \u0027expiresAt\u0027])",
+                                   "text":  {
+                                                ".validate":  "newData.isString() \u0026\u0026 newData.val().length \u003e= 3 \u0026\u0026 newData.val().length \u003c= 500"
+                                            },
+                                   "anon":  {
+                                                ".validate":  "newData.isBoolean()"
+                                            },
+                                   "uid":  {
+                                               ".validate":  "newData.isString() \u0026\u0026 newData.parent().child(\u0027anon\u0027).val() == false"
+                                           },
+                                   "name":  {
+                                                ".validate":  "newData.isString() \u0026\u0026 newData.val().length \u003c= 60 \u0026\u0026 newData.parent().child(\u0027anon\u0027).val() == false"
+                                            },
+                                   "createdAt":  {
+                                                     ".validate":  "newData.isNumber() \u0026\u0026 (data.exists() ? newData.val() == data.val() : (newData.val() \u003e= now - 600000 \u0026\u0026 newData.val() \u003c= now + 600000))"
+                                                 },
+                                   "expiresAt":  {
+                                                     ".validate":  "newData.isNumber() \u0026\u0026 newData.val() == newData.parent().child(\u0027createdAt\u0027).val() + 604800000"
+                                                 },
+                                   "answered":  {
+                                                    ".validate":  "newData.isBoolean()"
+                                                },
+                                   "prayedCount":  {
+                                                       ".validate":  "newData.isNumber() \u0026\u0026 (data.exists() ? newData.val() == data.val() : newData.val() == 0)"
+                                                   },
+                                   "reportCount":  {
+                                                       ".validate":  "newData.isNumber() \u0026\u0026 (data.exists() ? newData.val() == data.val() : newData.val() == 0)"
+                                                   },
+                                   "hidden":  {
+                                                  ".validate":  "newData.isBoolean() \u0026\u0026 (data.exists() ? newData.val() == data.val() : newData.val() == false)"
+                                              },
+                                   "prayed":  {
+                                                  "$uid":  {
+                                                               ".write":  "auth != null \u0026\u0026 auth.uid == $uid",
+                                                               ".validate":  "newData.isNumber()"
+                                                           }
+                                              },
+                                   "$other":  {
+                                                  ".validate":  false
+                                              }
+                               }
+                   },
+    "prayerWallOwners":  {
+                             ".indexOn":  ".value",
+                             "$id":  {
+                                         ".read":  "auth != null \u0026\u0026 data.val() == auth.uid",
+                                         ".write":  "auth != null \u0026\u0026 ((!data.exists() \u0026\u0026 newData.val() == auth.uid) || (data.val() == auth.uid \u0026\u0026 !newData.exists()))"
+                                     }
+                         },
+    "prayerReports":  {
+                          ".read":  "auth != null \u0026\u0026 (root.child(\u0027admins\u0027).child(auth.uid).exists() || auth.token.email == \u0027godledtech@gmail.com\u0027)",
+                          "$id":  {
+                                      "$uid":  {
+                                                   ".write":  "auth != null \u0026\u0026 auth.uid == $uid \u0026\u0026 !data.exists()",
+                                                   ".validate":  "newData.hasChildren([\u0027reason\u0027, \u0027at\u0027]) \u0026\u0026 newData.child(\u0027reason\u0027).isString() \u0026\u0026 newData.child(\u0027reason\u0027).val().length \u003c= 200"
+                                               }
+                                  }
+                      },
+    "challenges":  {
+                       ".read":  "auth != null",
+                       ".write":  "auth != null \u0026\u0026 (root.child(\u0027admins\u0027).child(auth.uid).exists() || auth.token.email == \u0027godledtech@gmail.com\u0027)"
+                   },
+    "challengeProgress":  {
+                              "$challengeId":  {
+                                                   ".read":  "auth != null",
+                                                   "$uid":  {
+                                                                ".write":  "auth != null \u0026\u0026 auth.uid == $uid",
+                                                                ".validate":  "newData.hasChildren([\u0027joinedAt\u0027]) \u0026\u0026 newData.child(\u0027joinedAt\u0027).isNumber()",
+                                                                "name":  {
+                                                                             ".validate":  "newData.isString() \u0026\u0026 newData.val().length \u003c= 60"
+                                                                         },
+                                                                "days":  {
+                                                                             "$day":  {
+                                                                                          ".validate":  "newData.isNumber()"
+                                                                                      }
+                                                                         },
+                                                                "finishedAt":  {
+                                                                                   ".validate":  "newData.isNumber()"
+                                                                               },
+                                                                "joinedAt":  {
+                                                                                 ".validate":  "newData.isNumber()"
+                                                                             },
+                                                                "$other":  {
+                                                                               ".validate":  false
+                                                                           }
+                                                            }
+                                               }
+                          }

@@ -471,7 +471,7 @@ function initAuth() {
     // patterns (#/profile/ID, #/bible/BOOK/CH/VS, etc) is valid too —
     // this is what makes those URLs work after a hard refresh, not just
     // when navigated to from inside the app.
-    const VALID_INITIAL_ROUTES = ['home', 'bible', 'ask', 'space', 'community', 'planner', 'messages', 'profile', 'settings', 'talk-to-someone', 'terms', 'about'];
+    const VALID_INITIAL_ROUTES = ['home', 'bible', 'ask', 'space', 'challenge', 'prayer-wall', 'quiz', 'devotional', 'community', 'planner', 'messages', 'profile', 'settings', 'talk-to-someone', 'terms', 'about'];
     const DEEP_LINK_ROUTE_MARKERS = ['deep-profile', 'deep-space-post', 'deep-planner', 'deep-bible', 'deep-quiz', 'deep-devotional', 'deep-play', 'deep-forum'];
     const hashRoute = window.location.hash.replace(/^#\//, '');
     const bootParsedRoute = parseAppRoute(window.location.hash);
@@ -491,10 +491,15 @@ function initAuth() {
         updateProfileNavIcon();
         updateDrawerAuthButton();
         showMainApp();
-        if (initialHash) {
+        // Home is the page the app opens to (1.9.6). A link straight to Shepherd (#/ask)
+        // opens Home with the floating Shepherd already open over it.
+        if (initialHash && bootParsedRoute.route === 'ask') {
+            navigateTo('home', { replace: true });
+            setTimeout(() => { if (window.ShepherdFloat) ShepherdFloat.open(); }, 300);
+        } else if (initialHash) {
             navigateToHash(initialHash, { replace: true });
         } else {
-            navigateTo('ask', { replace: true });
+            navigateTo('home', { replace: true });
         }
         if (isTimeout) {
             showToast("Taking longer than usual to connect — you're browsing as a guest for now.", 'warning');
@@ -557,6 +562,12 @@ function initAuth() {
                     // Auth state changed mid-session (user signed in/out from the
                     // modal) — refresh whatever page is currently showing.
                     navigateTo(AppState.currentRoute, { replace: true });
+                    // Shepherd (the floating overlay) is drawn again too, if it has been opened.
+                    if (document.getElementById('chat-messages') && typeof renderAskPage === 'function') renderAskPage();
+                }
+                // The Challenge tab's dot (a new challenge, or days to catch up) follows the account.
+                if (typeof loadChallenge === 'function') {
+                    loadChallenge().then(() => { if (typeof refreshChallengeNavDot === 'function') refreshChallengeNavDot(); }).catch(() => {});
                 }
             } catch (innerError) {
                 console.error('Error handling auth state change:', innerError);
@@ -1404,8 +1415,20 @@ function navigateTo(route, options = {}) {
     const { fromPopstate = false, replace = false } = options;
     let { urlPath = null } = options;
 
-    // Stop any Shepherd voice playback before leaving/changing pages
-    if (typeof stopSpeaking === 'function') stopSpeaking();
+    // Shepherd is the floating button on every screen (js/shepherd-float.js): every
+    // existing "open Shepherd" link opens it over the current page instead of a page of its own.
+    if (route === 'ask') {
+        if (window.ShepherdFloat) { ShepherdFloat.open(); return; }
+    } else if (AppState.shepherdOpen && window.ShepherdFloat && !fromPopstate && !(replace && route === AppState.currentRoute)) {
+        // (A same-page refresh underneath, e.g. after signing in from Shepherd, leaves Shepherd open.)
+        // A Shepherd button that goes somewhere (open the Bible, a page...): fold Shepherd
+        // away first, then go, once its history entry has been unwound.
+        const consumed = !!(history.state && history.state.overlay === 'shepherd');
+        ShepherdFloat.minimize();
+        runAfterHistoryUnwinds(consumed, () => navigateTo(route, options));
+        return;
+    }
+    // (Shepherd's voice keeps going while you move around the app: it works in the background.)
 
     // Leaving the Bible tab (or re-navigating to a different route while a
     // verse multi-selection is active) should clear the floating
@@ -1627,7 +1650,9 @@ function updateNavigation(route) {
         'shared-quiz': 'Shared Quiz Result',
         'shared-devotional': 'Shared Devotional',
         terms: 'Terms & Conditions',
-        about: 'About Us'
+        about: 'About Us',
+        challenge: 'Monthly Challenge',
+        'prayer-wall': 'Prayer Wall'
     };
     const titleText = titles[route] || 'GraceGuide';
     // The two-tone "Grace"/"Guide" treatment only makes sense for the
@@ -1649,9 +1674,13 @@ function updateNavigation(route) {
         const isMainTab = MAIN_TAB_ROUTES.includes(route);
         DOM.backBtn.classList.toggle('hidden', isMainTab);
     }
+    // The floating Shepherd keeps clear of each page's bars and message boxes.
+    if (window.ShepherdFloat) setTimeout(() => ShepherdFloat.reposition(), 0);
+    if (typeof refreshChallengeNavDot === 'function') refreshChallengeNavDot();
 }
 
-const MAIN_TAB_ROUTES = ['home', 'ask', 'space'];
+// The bottom bar's four pages (Shepherd is the floating button, js/shepherd-float.js).
+const MAIN_TAB_ROUTES = ['home', 'challenge', 'prayer-wall', 'space'];
 
 /**
  * Navigates one step back in the app's own history when there's
@@ -1950,6 +1979,14 @@ function closeDrawer(fromPopstate = false) {
 /* ============================================
    HOME PAGE
    ============================================ */
+/** "Good morning, Grace" — the time of day and the person's first name. */
+function homeGreeting() {
+    const h = new Date().getHours();
+    const part = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+    const name = ((AppState.currentUser && AppState.userProfile && AppState.userProfile.username) || '').trim().split(/\s+/)[0];
+    return name ? part + ', ' + name : part;
+}
+
 async function renderHomePage() {
     DOM.bottomNav.style.display = 'flex';
     DOM.drawer.style.display = 'flex';
@@ -1978,52 +2015,35 @@ async function renderHomePage() {
     // seconds, sometimes indefinitely if one call hung).
     DOM.pageContainer.innerHTML = `
         <div class="home-container" style="max-width: 768px; margin: 0 auto; padding: 16px;">
-            <!-- The one GraceGuide streak + Grace Day (1.9.6) -->
-            <div data-streak-slot>${typeof dailyStreakChipHTML === 'function' ? dailyStreakChipHTML() : ''}</div>
-            <!-- Daily Bread (1.9.6): Today's Word with Amen + Status, and today's three small steps -->
+            <!-- 1. Hello, and the one GraceGuide streak + Grace Day -->
+            <div class="home-greeting">
+                <h2 class="home-hello">${escapeHtml(homeGreeting())}</h2>
+                <div data-streak-slot>${typeof dailyStreakChipHTML === 'function' ? dailyStreakChipHTML() : ''}</div>
+            </div>
+
+            <!-- 2. Today: Today's Word with Amen + Status, today's three small steps, and the devotional -->
             <div id="home-daily-bread">${typeof dailyBreadHTML === 'function' ? dailyBreadHTML() : ''}</div>
-            <!-- Monthly group challenge (Phase 3): filled in once loaded, empty when none is running -->
-            ${typeof challengeHomeHTML === 'function' ? challengeHomeHTML() : ''}
-            <!-- Streaks with Brethren (Phase 2): filled in once loaded, empty when there are none -->
-            <div id="home-brethren-streaks"></div>
-            <!-- Daily Devotional — shown here (top) while incomplete -->
             <div id="home-devotional-slot-top">
                 <div class="skeleton" style="height: 90px; border-radius: 16px; margin-bottom: 16px;"></div>
             </div>
 
-            <!-- Weekly Bible Quiz: countdown / live / leaderboard -->
-            <div id="home-quiz-slot">
-                <div class="skeleton" style="height: 140px; border-radius: 16px; margin-bottom: 16px;"></div>
-            </div>
-            
-            <!-- Quick Actions -->
-            <div class="flex gap-2 mb-4" style="overflow-x: auto; padding-bottom: 8px;">
-                <button class="btn btn-secondary btn-sm" onclick="navigateTo('bible')" style="white-space: nowrap; flex-shrink: 0;">
-                    <i class="fas fa-book-bible"></i> Read Bible
-                </button>
-
-                <button class="btn btn-gold btn-sm" onclick="navigateTo('planner')" style="white-space: nowrap; flex-shrink: 0;">
-                    <i class="fas fa-calendar-check"></i> Study Planner
-                </button>
-
-            </div>
-
-            <!-- Meet Shepherd -->
-            <div class="card mb-4 shepherd-promo-card" onclick="navigateTo('ask')" style="cursor: pointer; display: flex; align-items: center; gap: 16px; background: linear-gradient(135deg, rgba(199,166,90,0.16), rgba(48,72,58,0.08)); border: 1px solid rgba(199,166,90,0.35);">
-                <div style="width: 52px; height: 52px; flex-shrink: 0; border-radius: 50%; background: var(--primary-deep-olive); display: flex; align-items: center; justify-content: center;">
-                    <i class="fas fa-dove" style="color: var(--bg-warm-ivory); font-size: 22px;"></i>
-                </div>
-                <div style="flex: 1;">
-                    <h3 style="font-weight: 700; font-size: 16px; margin-bottom: 2px;">Talk with Shepherd</h3>
-                    <p style="font-size: 13px; color: var(--text-slate); line-height: 1.4;">Your companion for questions, prayer, and study — ask anything, anytime.</p>
-                </div>
-                <i class="fas fa-chevron-right" style="color: var(--text-slate);"></i>
-            </div>
-
-            <!-- Prayer Wall (Phase 2): one request to pray for -->
+            <!-- 3. Together: the monthly challenge, the quiz (only when one is coming or live), prayer, Brethren -->
+            <div class="home-together">
+            <h3 class="home-section-title">Together</h3>
+            ${typeof challengeHomeHTML === 'function' ? challengeHomeHTML() : ''}
+            <div id="home-quiz-slot"></div>
             ${typeof homePrayerHTML === 'function' ? homePrayerHTML() : ''}
+            <div id="home-brethren-streaks"></div>
+            </div>
 
-            <!-- Reflection -->
+            <!-- 4. Keep growing: shortcuts, the reflection, and the done devotional -->
+            <h3 class="home-section-title">Keep growing</h3>
+            <div class="home-shortcuts">
+                <button class="home-shortcut" onclick="navigateTo('bible')"><i class="fas fa-book-bible"></i><span>Read Bible</span></button>
+                <button class="home-shortcut" onclick="navigateTo('planner')"><i class="fas fa-calendar-check"></i><span>Study Planner</span></button>
+                <button class="home-shortcut" onclick="navigateTo('ask')"><i class="fas fa-dove"></i><span>Ask Shepherd</span></button>
+            </div>
+
             <div class="card mb-4">
                 <div class="flex items-center gap-2 mb-3" style="justify-content: space-between;">
                     <div class="flex items-center gap-2">
@@ -2049,13 +2069,12 @@ async function renderHomePage() {
             <!-- Daily Devotional — shown here (bottom) once marked done -->
             <div id="home-devotional-slot-bottom"></div>
 
-            <!-- The Bible games live in their own app now: one small card pointing there -->
+            <!-- The Bible games are a separate app (GracePlay): one small card pointing there -->
             <div class="card mb-4 gg-play-card" onclick="openGraceGuidePlay()">
                 <div class="gg-play-icon"><i class="fas fa-gamepad"></i></div>
-                <div style="flex:1;"><h3>Get the Bible games</h3><p>Play &amp; Learn is now GraceGuide Play: same account, same XP and badges.</p></div>
+                <div style="flex:1;"><h3>GracePlay</h3><p>The Bible games, in their own app. Same account, same XP and badges.</p></div>
                 <i class="fas fa-arrow-up-right-from-square" style="color: var(--text-slate);"></i>
             </div>
-            
         </div>
     `;
 
