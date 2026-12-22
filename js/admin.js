@@ -308,6 +308,7 @@ async function fetchQuizHistory(force = false) {
 async function fetchActiveDays(daysBack = 30) {
     const snap = await database.ref('analytics/activeDays').once('value');
     const raw = snap.val() || {};
+    AdminState.activeDaysRaw = raw; // kept for the retention figures below
     const result = [];
     const today = new Date();
     for (let i = daysBack - 1; i >= 0; i--) {
@@ -317,6 +318,80 @@ async function fetchActiveDays(daysBack = 30) {
         result.push({ date: key, count: raw[key] ? Object.keys(raw[key]).length : 0 });
     }
     return result;
+}
+
+/* ---- Retention: "who comes back" (engagement Phase 1 baseline) ----
+   Uses only what both apps already save: each account's join time
+   (userDirectory/{uid}/createdAt) and the days each signed-in person opened
+   the app (analytics/activeDays/{YYYY-MM-DD}/{uid}, UTC days).
+   Day N retention = of the people who joined at least N days ago, the share
+   who opened the app again on day N after joining. Only people who joined
+   after daily tracking began are counted, so older accounts don't drag the
+   numbers down. */
+function computeRetention(userDirectory, raw) {
+    const DAY = 86400000;
+    const days = Object.keys(raw || {}).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k)).sort();
+    if (days.length === 0) return null;
+    const firstTracked = days[0];
+    const today = dayKey(Date.now());
+    const activeOn = (day, uid) => !!(raw[day] && raw[day][uid]);
+    const plusDays = (key, n) => dayKey(Date.parse(key + 'T00:00:00Z') + n * DAY);
+
+    const cohort = Object.entries(userDirectory || {})
+        .filter(([, u]) => u && u.createdAt)
+        .map(([uid, u]) => ({ uid, joined: dayKey(u.createdAt) }))
+        .filter(u => u.joined >= firstTracked);
+
+    const dayN = (n) => {
+        const eligible = cohort.filter(u => plusDays(u.joined, n) <= today);
+        const kept = eligible.filter(u => activeOn(plusDays(u.joined, n), u.uid)).length;
+        return { eligible: eligible.length, kept, pct: eligible.length ? Math.round(100 * kept / eligible.length) : null };
+    };
+    // Came back at least once in days 1–7 (kinder than "exactly day 7" for a small community).
+    const week1 = (() => {
+        const eligible = cohort.filter(u => plusDays(u.joined, 7) <= today);
+        const kept = eligible.filter(u => [1, 2, 3, 4, 5, 6, 7].some(n => activeOn(plusDays(u.joined, n), u.uid))).length;
+        return { eligible: eligible.length, kept, pct: eligible.length ? Math.round(100 * kept / eligible.length) : null };
+    })();
+
+    const uniqueSince = (n) => {
+        const set = new Set();
+        for (let i = 0; i < n; i++) Object.keys(raw[plusDays(today, -i)] || {}).forEach(uid => set.add(uid));
+        return set.size;
+    };
+    const wau = uniqueSince(7), mau = uniqueSince(30);
+    let dauSum = 0;
+    for (let i = 0; i < 30; i++) dauSum += Object.keys(raw[plusDays(today, -i)] || {}).length;
+    const stickiness = mau ? Math.round(100 * (dauSum / 30) / mau) : null;
+
+    return { firstTracked, cohortSize: cohort.length, d1: dayN(1), d7: dayN(7), d30: dayN(30), week1, wau, mau, stickiness };
+}
+
+function retentionCard(label, r, hint) {
+    const value = r.pct === null ? '—' : `${r.pct}%`;
+    const sub = r.eligible ? `${r.kept} of ${r.eligible}` : 'not enough people yet';
+    return `<div class="admin-stat-card" title="${escapeHtml(hint)}"><div class="value">${value}</div><div class="label">${label}</div><div class="label" style="opacity:.7; font-size:11px;">${sub}</div></div>`;
+}
+
+function renderRetentionSection(userDirectory) {
+    const r = computeRetention(userDirectory, AdminState.activeDaysRaw);
+    if (!r) return '';
+    return `
+        <div class="admin-chart-card">
+            <h3>Who comes back</h3>
+            <p style="font-size:13px; color:var(--text-slate); margin:-4px 0 12px;">
+                Counts people who joined since ${escapeHtml(r.firstTracked)} (${r.cohortSize} so far). Write these down before each change, then compare a few weeks later.
+            </p>
+            <div class="admin-stats-grid">
+                ${retentionCard('Day 1 return', r.d1, 'Of people who joined at least 1 day ago, the share who opened the app the next day.')}
+                ${retentionCard('Came back in week 1', r.week1, 'Opened the app again on any of the 7 days after joining.')}
+                ${retentionCard('Day 7 return', r.d7, 'Opened the app exactly 7 days after joining.')}
+                ${retentionCard('Day 30 return', r.d30, 'Opened the app exactly 30 days after joining.')}
+                <div class="admin-stat-card" title="Different people who opened the app in the last 7 days."><div class="value">${r.wau}</div><div class="label">Active this week</div></div>
+                <div class="admin-stat-card" title="Different people who opened the app in the last 30 days."><div class="value">${r.mau}</div><div class="label">Active this month</div></div>
+                <div class="admin-stat-card" title="Average daily users ÷ monthly users. Higher means people come back more often."><div class="value">${r.stickiness === null ? '—' : r.stickiness + '%'}</div><div class="label">Stickiness (daily ÷ monthly)</div></div>
+            </div>
+        </div>`;
 }
 
 function bucketSignupsByDay(userDirectory, daysBack = 30) {
@@ -393,6 +468,8 @@ async function renderOverviewTab() {
             <div class="admin-stat-card"><div class="value">${totalRounds}</div><div class="label">Quiz Rounds</div></div>
             <div class="admin-stat-card"><div class="value">${totalQuizAttempts}</div><div class="label">Quiz Attempts</div></div>
         </div>
+
+        ${renderRetentionSection(userDirectory)}
 
         <div class="admin-chart-card">
             <h3>Daily Active Users (last 30 days)</h3>

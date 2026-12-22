@@ -760,7 +760,9 @@ async function renderViewProfilePage() {
             return Object.values(conns).filter(c => c && c.status === 'accepted').length;
         }).catch(() => 0),
         database.ref('spacePosts').orderByChild('authorId').equalTo(userId).once('value').then(s => Object.keys(s.val() || {}).length).catch(() => 0),
-        database.ref(`users/${userId}/spaceStreak`).once('value').then(s => (s.val() || {}).count || 0).catch(() => 0)
+        // Their one GraceGuide streak (1.9.6), from the record on their public profile.
+        database.ref(`users/${userId}/profile/faith/daily`).once('value')
+            .then(s => (window.Streaks ? Streaks.dailyStatus(s.val(), localDateKey()).count : 0)).catch(() => 0)
     ];
     let journeyLoadFailed = false;
     if (isBrethren) {
@@ -1540,7 +1542,7 @@ function renderProfilePage() {
                         <div class="profile-stat-label">Posts</div>
                     </div>
                     <div class="profile-stat">
-                        <div class="profile-stat-value">${AppState.spaceStreak?.count || 0}</div>
+                        <div class="profile-stat-value">${window.Streaks ? Streaks.dailyStatus(AppState.dailyStreak, localDateKey()).count : 0}</div>
                         <div class="profile-stat-label">Streak</div>
                     </div>
                     ${gameWinsStatHTML(AppState.currentUser.uid, true)}
@@ -2575,7 +2577,7 @@ window.fillGameWins = fillGameWins;
 function gameWinsStatHTML(uid, mine) {
     setTimeout(fillGameWins, 0);
     return `
-        <div class="profile-stat"${mine ? ` style="cursor: pointer;" onclick="navigateToHash('#/play/leaderboard')"` : ''}>
+        <div class="profile-stat"${mine ? ` style="cursor: pointer;" onclick="openGraceGuidePlay('play/leaderboard')"` : ''}>
             <div class="profile-stat-value" data-game-wins="${escapeHtml(uid)}">—</div>
             <div class="profile-stat-label">Wins</div>
         </div>`;
@@ -2633,7 +2635,7 @@ function startRealtimeListeners() {
         // the app is open (not the initial batch on first load).
         if (!notifInitial) {
             next.forEach(n => {
-                // Game invites show their own Accept / Decline card (js/games.js) — no second toast.
+                // Game invites belong to GraceGuide Play: no toast for them here.
                 if (!n.read && !_notifKnownKeys.has(n.key) && n.type !== 'game_invite') {
                     showToast(n.message || 'You have a new notification', 'info');
                 }
@@ -2890,6 +2892,9 @@ function notifClickAction(notif) {
     // Admin announcements can target a specific screen (admin.html → Notifications).
     if (notif.route && /^[a-z0-9\-\/]+$/i.test(notif.route)) {
         return `closeSheetThen(() => navigateToHash('#/${notif.route}'))`;
+    }
+    if (notif.type === 'game_invite') {
+        return `openGraceGuidePlay('play/join/${encodeURIComponent(notif.code || '')}')`;
     }
     if (notif.postId && (notif.type === 'space_amen' || notif.type === 'space_comment')) {
         const openComments = notif.type === 'space_comment';
@@ -3163,7 +3168,7 @@ window.resendVerificationEmail = resendVerificationEmail;
    Three ways to get in touch: a message straight to the GraceGuide team
    (it lands in the admin page's Messages tab), WhatsApp, or email.
    ============================================ */
-const GRACEGUIDE_WEB_VERSION = '1.9.4';
+const GRACEGUIDE_WEB_VERSION = '1.9.6';
 const CONTACT_EMAIL = 'support@graceguide.com.ng';
 const CONTACT_CATEGORIES = [
     ['inquiry', 'Inquiry', 'fa-circle-question'],

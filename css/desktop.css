@@ -78,7 +78,7 @@
     .home-container > div[id$="-slot"] > .card, .home-container > div[id*="-slot-"] > .card { flex: 1; margin-bottom: 0 !important; }
     .home-container > .flex.gap-2 { grid-column: 1 / -1; }
     .home-container > .flex.gap-2 .btn { padding: 12px 22px; font-size: var(--text-sm); }
-    .home-container > .card:not(.shepherd-promo-card):not(.pl-home-card) { grid-column: 1 / -1; }
+    .home-container > .card:not(.shepherd-promo-card):not(.gg-play-card) { grid-column: 1 / -1; }
 
     /* ---- Shepherd ---- */
     .chat-container { max-width: 920px; padding: var(--spacing-lg) var(--spacing-xl); }

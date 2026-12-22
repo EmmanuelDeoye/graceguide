@@ -341,16 +341,9 @@ async function renderHomeQuizCard() {
     const data = await fetchQuizCompetition();
     const state = getQuizState(data);
 
-    if (state === 'none') {
-        return `
-            <div class="card mb-4 quiz-home-card quiz-home-none" onclick="navigateTo('quiz')">
-                <div class="quiz-home-header">
-                    <span class="quiz-home-label"><i class="fas fa-trophy"></i> Weekly Bible Quiz</span>
-                </div>
-                <p class="quiz-home-sub">No competition is scheduled yet — check back soon!</p>
-            </div>
-        `;
-    }
+    // Nothing scheduled: Home shows no quiz banner at all (1.9.6). It appears when a round is
+    // coming up, live, or has just closed. The Quiz page itself is always in the menu.
+    if (state === 'none') return '';
 
     if (state === 'active') {
         const remaining = (data.startTime + QUIZ_WINDOW_MS) - Date.now();
@@ -953,6 +946,7 @@ async function submitQuizAttempt(isAutoSubmit) {
         // leaderboard reads from) has already succeeded regardless of
         // whether this secondary bookkeeping does.
         recordQuizCompletion(uid, name, result, quizPageData.startTime).catch(() => {});
+        if (typeof recordFaithAction === 'function') recordFaithAction('quiz'); // finishing the quiz keeps the streak going
     } catch (error) {
         console.error('Error submitting quiz:', error);
         showToast('Could not submit your quiz. Please try again.', 'error');

@@ -523,8 +523,7 @@ function initAuth() {
                     await loadUserData();
                 } else {
                     if (typeof stopRealtimeListeners === 'function') stopRealtimeListeners();
-                    if (window.GamesUI) GamesUI.onSignedOut();
-                    AppState.currentUser = null;
+                                    AppState.currentUser = null;
                     AppState.userProfile = null;
                     AppState.bookmarks = [];
                     AppState.highlights = [];
@@ -708,6 +707,11 @@ async function loadUserData() {
             AppState.studyLog = {};
         }
         if (typeof syncPlanStreaks === 'function') syncPlanStreaks(computeStudyStreak().count);
+        // The one GraceGuide streak (1.9.6): read (or started from the old streaks) once the
+        // study log and posting streak above are in, then shown wherever a streak chip is on screen.
+        if (typeof loadDevotionStreak === 'function') {
+            loadDevotionStreak().then(() => { if (typeof refreshStreakChips === 'function') refreshStreakChips(); }).catch(() => {});
+        }
 
         AppState.userConnections = new Map();
         const connections = connectionsSnap.val() || {};
@@ -728,8 +732,6 @@ async function loadUserData() {
     if (typeof startRealtimeListeners === 'function') startRealtimeListeners();
     // Keep my public Spirit Life title current (devotion + study + games streaks).
     if (typeof publishFaith === 'function') setTimeout(publishFaith, 4000);
-    // Game invitations (Play & Learn) pop up on whatever page the user is on.
-    if (window.GamesUI) GamesUI.onSignedIn();
     // Load the personalization profile (books/tags of interest)
     if (typeof loadInterestProfile === 'function') loadInterestProfile();
 }
@@ -1318,6 +1320,19 @@ function parseAppRoute(hash) {
     off to the ordinary navigateTo() using existing internal route names/
     renderers wherever one already exists. Safe to call with ANY hash —
     non-dynamic hashes just resolve to a normal navigateTo() call. */
+/** The Bible games are their own app now: GraceGuide Play, at /play/ on this same site (so
+    the player stays signed in). `path` is a Play route such as "play/daily" or
+    "play/join/CODE"; leave it out for the games hub. The five original games (rooms, invites,
+    their Daily Challenge and leaderboard) live in GraceGuide Play's Classics corner. */
+function openGraceGuidePlay(path) {
+    const sub = path && /^play\/./.test(path) ? path : null;
+    const target = sub ? '/play/classic/#/' + sub : '/play/';
+    // Opened straight from an old #/play link: swap the address so Back doesn't bounce here again.
+    if (!AppState.currentRoute) window.location.replace(target);
+    else window.location.href = target;
+}
+window.openGraceGuidePlay = openGraceGuidePlay;
+
 function navigateToHash(hash, options = {}) {
     const parsed = parseAppRoute(hash);
     const navOptions = parsed.urlPath ? { ...options, urlPath: parsed.urlPath } : options;
@@ -1370,8 +1385,8 @@ function navigateToHash(hash, options = {}) {
             return;
 
         case 'deep-play':
-            AppState.playRoute = parsed.params;
-            navigateTo('play', navOptions);
+            // The games moved to GraceGuide Play (/play/): old #/play links open it there.
+            openGraceGuidePlay(parsed.urlPath);
             return;
 
         case 'deep-forum':
@@ -1433,19 +1448,8 @@ function navigateTo(route, options = {}) {
         AppState.scrollPositions[AppState.currentRoute] = DOM.pageContainer.scrollTop;
     }
 
-    // Play & Learn: plain navigateTo('play') (drawer link) means the hub;
-    // a game in progress keeps running behind a "return to game" pill.
-    // A same-page refresh (e.g. right after signing in from an invite link)
-    // keeps the Play screen the user was on.
-    if (route === 'play' && !urlPath) {
-        const pr = AppState.playRoute;
-        if (replace && AppState.currentRoute === 'play' && pr && pr.sub) {
-            urlPath = 'play/' + [pr.sub, pr.arg].filter(Boolean).map(encodeURIComponent).join('/');
-        } else {
-            AppState.playRoute = null;
-        }
-    }
-    if (window.GamesUI) GamesUI.onNavigate(route);
+    // The Bible games are their own app now (GraceGuide Play, /play/).
+    if (route === 'play') { openGraceGuidePlay(); return; }
 
     AppState.currentRoute = route;
     updateNavigation(route);
@@ -1530,9 +1534,6 @@ function navigateTo(route, options = {}) {
             break;
         case 'about':
             renderResult = typeof renderAboutPage === 'function' ? renderAboutPage() : renderHomePage();
-            break;
-        case 'play':
-            renderResult = typeof renderPlayPage === 'function' ? renderPlayPage() : renderHomePage();
             break;
         default:
             renderResult = renderHomePage();
@@ -1620,8 +1621,7 @@ function updateNavigation(route) {
         'shared-quiz': 'Shared Quiz Result',
         'shared-devotional': 'Shared Devotional',
         terms: 'Terms & Conditions',
-        about: 'About Us',
-        play: 'Play & Learn'
+        about: 'About Us'
     };
     const titleText = titles[route] || 'GraceGuide';
     // The two-tone "Grace"/"Guide" treatment only makes sense for the
@@ -1972,6 +1972,10 @@ async function renderHomePage() {
     // seconds, sometimes indefinitely if one call hung).
     DOM.pageContainer.innerHTML = `
         <div class="home-container" style="max-width: 768px; margin: 0 auto; padding: 16px;">
+            <!-- The one GraceGuide streak + Grace Day (1.9.6) -->
+            <div data-streak-slot>${typeof dailyStreakChipHTML === 'function' ? dailyStreakChipHTML() : ''}</div>
+            <!-- Daily Bread (1.9.6): Today's Word with Amen + Status, and today's three small steps -->
+            <div id="home-daily-bread">${typeof dailyBreadHTML === 'function' ? dailyBreadHTML() : ''}</div>
             <!-- Daily Devotional — shown here (top) while incomplete -->
             <div id="home-devotional-slot-top">
                 <div class="skeleton" style="height: 90px; border-radius: 16px; margin-bottom: 16px;"></div>
@@ -1990,10 +1994,6 @@ async function renderHomePage() {
 
                 <button class="btn btn-gold btn-sm" onclick="navigateTo('planner')" style="white-space: nowrap; flex-shrink: 0;">
                     <i class="fas fa-calendar-check"></i> Study Planner
-                </button>
-
-                <button class="btn btn-outline btn-sm" onclick="navigateTo('play')" style="white-space: nowrap; flex-shrink: 0;">
-                    <i class="fas fa-gamepad"></i> Play &amp; Learn
                 </button>
 
             </div>
@@ -2036,8 +2036,12 @@ async function renderHomePage() {
             <!-- Daily Devotional — shown here (bottom) once marked done -->
             <div id="home-devotional-slot-bottom"></div>
 
-            <!-- Play & Learn (Bible games) — below the reading/devotional content on purpose -->
-            ${window.GamesUI ? GamesUI.homeCardHtml() : ''}
+            <!-- The Bible games live in their own app now: one small card pointing there -->
+            <div class="card mb-4 gg-play-card" onclick="openGraceGuidePlay()">
+                <div class="gg-play-icon"><i class="fas fa-gamepad"></i></div>
+                <div style="flex:1;"><h3>Get the Bible games</h3><p>Play &amp; Learn is now GraceGuide Play: same account, same XP and badges.</p></div>
+                <i class="fas fa-arrow-up-right-from-square" style="color: var(--text-slate);"></i>
+            </div>
             
         </div>
     `;
@@ -2048,6 +2052,7 @@ async function renderHomePage() {
     loadHomeReflectionSection();
     loadHomeQuizSection();
     loadHomeDevotionalSection();
+    if (typeof loadAmenToday === 'function') loadAmenToday().then(() => { if (AppState.currentRoute === 'home') refreshDailyBread(); });
 }
 
 /** Fills #home-reflection-slot once getDailyReflection() resolves
@@ -2117,6 +2122,7 @@ async function loadHomeDevotionalSection() {
         return;
     }
 
+    if (typeof refreshDailyBread === 'function') refreshDailyBread(); // step 2 ticks off once it's done
     const html = renderDailyDevotionalCard(devotional);
     if (devotional.completed) {
         topSlot.innerHTML = '';
@@ -2127,15 +2133,43 @@ async function loadHomeDevotionalSection() {
     }
 }
 
+const DAILY_VERSES = [
+    { text: "Fear thou not; for I am with thee: be not dismayed; for I am thy God: I will strengthen thee; yea, I will help thee.", reference: "Isaiah 41:10" },
+    { text: "Trust in the LORD with all thine heart; and lean not unto thine own understanding.", reference: "Proverbs 3:5" },
+    { text: "I can do all things through Christ which strengtheneth me.", reference: "Philippians 4:13" },
+    { text: "The LORD is my shepherd; I shall not want.", reference: "Psalm 23:1" },
+    { text: "Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest.", reference: "Joshua 1:9" },
+    { text: "Come unto me, all ye that labour and are heavy laden, and I will give you rest.", reference: "Matthew 11:28" },
+    { text: "For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.", reference: "John 3:16" },
+    { text: "And we know that all things work together for good to them that love God, to them who are the called according to his purpose.", reference: "Romans 8:28" },
+    { text: "Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God.", reference: "Philippians 4:6" },
+    { text: "Thy word is a lamp unto my feet, and a light unto my path.", reference: "Psalm 119:105" },
+    { text: "But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint.", reference: "Isaiah 40:31" },
+    { text: "Casting all your care upon him; for he careth for you.", reference: "1 Peter 5:7" },
+    { text: "This is the day which the LORD hath made; we will rejoice and be glad in it.", reference: "Psalm 118:24" },
+    { text: "Create in me a clean heart, O God; and renew a right spirit within me.", reference: "Psalm 51:10" },
+    { text: "Peace I leave with you, my peace I give unto you: not as the world giveth, give I unto you. Let not your heart be troubled, neither let it be afraid.", reference: "John 14:27" },
+    { text: "The LORD is nigh unto them that are of a broken heart; and saveth such as be of a contrite spirit.", reference: "Psalm 34:18" },
+    { text: "God is our refuge and strength, a very present help in trouble.", reference: "Psalm 46:1" },
+    { text: "Therefore if any man be in Christ, he is a new creature: old things are passed away; behold, all things are become new.", reference: "2 Corinthians 5:17" },
+    { text: "Delight thyself also in the LORD; and he shall give thee the desires of thine heart.", reference: "Psalm 37:4" },
+    { text: "Let us not be weary in well doing: for in due season we shall reap, if we faint not.", reference: "Galatians 6:9" },
+    { text: "It is of the LORD's mercies that we are not consumed, because his compassions fail not. They are new every morning: great is thy faithfulness.", reference: "Lamentations 3:22-23" },
+    { text: "But seek ye first the kingdom of God, and his righteousness; and all these things shall be added unto you.", reference: "Matthew 6:33" },
+    { text: "For God hath not given us the spirit of fear; but of power, and of love, and of a sound mind.", reference: "2 Timothy 1:7" },
+    { text: "Be still, and know that I am God.", reference: "Psalm 46:10" },
+    { text: "Let the words of my mouth, and the meditation of my heart, be acceptable in thy sight, O LORD, my strength, and my redeemer.", reference: "Psalm 19:14" },
+    { text: "Ask, and it shall be given you; seek, and ye shall find; knock, and it shall be opened unto you.", reference: "Matthew 7:7" },
+    { text: "Rejoice in the Lord alway: and again I say, Rejoice.", reference: "Philippians 4:4" },
+    { text: "And be ye kind one to another, tenderhearted, forgiving one another, even as God for Christ's sake hath forgiven you.", reference: "Ephesians 4:32" },
+    { text: "The LORD bless thee, and keep thee: the LORD make his face shine upon thee, and be gracious unto thee.", reference: "Numbers 6:24-25" },
+    { text: "In all thy ways acknowledge him, and he shall direct thy paths.", reference: "Proverbs 3:6" },
+    { text: "Jesus Christ the same yesterday, and to day, and for ever.", reference: "Hebrews 13:8" }
+];
+
 async function getDailyVerse() {
-    const verses = [
-        { text: "For I know the plans I have for you, declares the Lord, plans to prosper you and not to harm you, plans to give you hope and a future.", reference: "Jeremiah 29:11" },
-        { text: "Trust in the Lord with all your heart and lean not on your own understanding.", reference: "Proverbs 3:5" },
-        { text: "I can do all things through Christ who strengthens me.", reference: "Philippians 4:13" },
-        { text: "The Lord is my shepherd; I shall not want.", reference: "Psalm 23:1" },
-        { text: "Be strong and courageous. Do not be afraid; do not be discouraged, for the Lord your God will be with you wherever you go.", reference: "Joshua 1:9" },
-        { text: "Come to me, all you who are weary and burdened, and I will give you rest.", reference: "Matthew 11:28" }
-    ];
+    // Today's Word (1.9.6): a month of verses, KJV (public domain). Same list in the Android app's Daily.kt.
+    const verses = DAILY_VERSES;
     
     // Use day of year for consistency
     const now = new Date();
@@ -2266,10 +2300,33 @@ function pickFallbackReflection(dateKey) {
     guests, or (rarely) if even the fallback path throws — callers must
     treat null as "don't show the card/page" and never let this break
     the rest of the app. */
+/* Today's devotional is also kept on this device (1.9.6, data-light), so it
+   opens offline or on a weak connection instead of trying the AI again. */
+function devotionalCacheKey(uid) { return `gg_devotional_${uid}`; }
+function readCachedDevotional(uid, todayKey) {
+    try {
+        const c = JSON.parse(localStorage.getItem(devotionalCacheKey(uid)) || 'null');
+        return c && c.date === todayKey ? c : null;
+    } catch (e) { return null; }
+}
+function cacheDevotional(uid, devotional) {
+    try { if (devotional) localStorage.setItem(devotionalCacheKey(uid), JSON.stringify(devotional)); } catch (e) { /* storage full or private mode */ }
+    return devotional;
+}
+
 async function getTodayDevotional() {
     if (!AppState.currentUser) return null;
     const uid = AppState.currentUser.uid;
     const todayKey = dayKey(Date.now());
+    if (navigator.onLine === false) {
+        const offline = readCachedDevotional(uid, todayKey);
+        if (offline) return offline;
+    }
+    const result = await fetchOrMakeTodayDevotional(uid, todayKey);
+    return cacheDevotional(uid, result);
+}
+
+async function fetchOrMakeTodayDevotional(uid, todayKey) {
 
     const wantedLength = getSavedDevotionalLength() || 'auto';
     try {
@@ -2287,8 +2344,10 @@ async function getTodayDevotional() {
         }
     } catch (error) {
         console.error("Error reading today's devotional:", error);
-        // Fall through and try to generate one anyway — worst case this
-        // regenerates once more than necessary this session.
+        // The copy kept on this device, if there is one for today; otherwise fall
+        // through and try to generate one (worst case: once more than necessary).
+        const cached = readCachedDevotional(uid, todayKey);
+        if (cached) return cached;
     }
 
     let devotional;
@@ -2739,12 +2798,15 @@ async function markDevotionalDone() {
 
     AppState.todayDevotional.completed = true;
     AppState.todayDevotional.completedAt = completedAt;
+    cacheDevotional(uid, AppState.todayDevotional); // the copy kept on this device knows it's done
 
     try {
         await database.ref(`users/${uid}/devotionals/${todayKey}`).update({ completed: true, completedAt });
         // Devotion streak: one more day (or day one).
-        const streak = typeof recordDevotionStreak === 'function' ? await recordDevotionStreak() : null;
-        showToast(streak && streak.c > 1 ? `Devotional done — ${streak.c}-day devotion streak 🔥` : 'Devotional marked as done', 'success');
+        if (typeof recordDevotionStreak === 'function') await recordDevotionStreak(); // kept for older app versions
+        // The one GraceGuide streak (it shows its own note for milestones and Grace Days).
+        const streak = typeof recordFaithAction === 'function' ? await recordFaithAction('devotional') : null;
+        showToast(streak && streak.c > 1 ? `Devotional done — ${streak.c}-day streak 🔥` : 'Devotional marked as done', 'success');
     } catch (error) {
         console.error('Error marking devotional done:', error);
         showToast('Could not save — please try again.', 'error');
@@ -3391,6 +3453,7 @@ async function markChapterRead(book, chapter) {
     const badge = document.getElementById('chapter-read-badge');
     if (badge && AppState.currentBook === book && AppState.currentChapter === chapter) badge.classList.remove('hidden');
     if (!wasRead) showToast(`${book} ${chapter} added to your reading history`, 'success');
+    if (typeof recordFaithAction === 'function') recordFaithAction('read'); // reading a chapter keeps the streak going
 
     try {
         await database.ref(`users/${AppState.currentUser.uid}/readingHistory`).set(AppState.readingHistory);

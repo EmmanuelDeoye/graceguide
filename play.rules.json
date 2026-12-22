@@ -1,0 +1,53 @@
+{
+  "_comment": "GraceGuide Play 2 (ranked). Add the \"play\" block below inside \"rules\" of the LIVE Realtime Database rules (Firebase console > Realtime Database > Rules), next to \"games\". Ratings and seasons are written only by Cloud Functions (functions/play.js).",
+  "rules": {
+    "play": {
+      "queue": {
+        "$game": {
+          ".read": "auth != null",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.hasChildren(['name', 'at']) || !newData.exists() || newData.child('matchId').exists()",
+            "name": { ".validate": "newData.isString() && newData.val().length <= 40" },
+            "at": { ".validate": "newData.val() === now" },
+            "$other": { ".validate": "$other === 'name' || $other === 'at' || $other === 'matchId'" }
+          }
+        }
+      },
+      "matches": {
+        "$id": {
+          ".read": "auth != null && data.child('players').child(auth.uid).exists()",
+          ".write": "auth != null && !data.exists() && newData.child('createdBy').val() === auth.uid && newData.child('bot').exists() && newData.child('players').child(auth.uid).exists()",
+          "moves": {
+            "$move": {
+              ".write": "auth != null && !data.exists() && root.child('play/matches/' + $id + '/players/' + auth.uid).exists() && newData.child('by').val() === auth.uid",
+              ".validate": "newData.hasChildren(['by', 'move', 'at']) && newData.child('at').val() === now"
+            }
+          },
+          "live": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && root.child('play/matches/' + $id + '/players/' + auth.uid).exists()",
+              ".validate": "newData.child('score').isNumber() && newData.child('at').val() === now"
+            }
+          },
+          "results": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && root.child('play/matches/' + $id + '/players/' + auth.uid).exists() && (!data.exists() || data.child('forfeit').val() === true)",
+              ".validate": "newData.child('at').val() === now"
+            }
+          },
+          "rated": { ".write": false },
+          "disputed": { ".write": false }
+        }
+      },
+      "ratings": {
+        ".read": "auth != null",
+        "$uid": { ".write": false }
+      },
+      "seasons": {
+        ".read": "auth != null",
+        "$season": { ".write": false }
+      }
+    }
+  }
+}

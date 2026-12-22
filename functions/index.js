@@ -85,6 +85,9 @@ function routeForNotification(notification) {
       return notification.groupId ? `/#/groups/${notification.groupId}` : '/#/community';
     case 'admin_broadcast':
       return '/#/home';
+    case 'game_invite':
+      // Invitations are for the original five games: GraceGuide Play's Classics (/play/classic/).
+      return notification.code ? `/play/classic/#/play/join/${notification.code}` : '/play/classic/#/play';
     default:
       return '/';
   }
@@ -181,7 +184,7 @@ exports.sendPushOnNotification = functions
         type: notification.type || 'admin_broadcast',
         title,
         body,
-        route: url.replace(/^\/#\//, '').replace(/^\/$/, 'home'),
+        route: url.replace(/^\/(play\/(classic\/)?)?#\//, '').replace(/^\/$/, 'home'),
         fromUid: notification.fromUid,
         fromName: notification.fromName,
         postId: notification.postId,
@@ -395,3 +398,5 @@ exports.cleanUpDeletedAccount = functions
 
 // Play & Learn: the game referee (XP, streaks and badges decided by the server).
 Object.assign(exports, require('./games'));
+// GraceGuide Play 2: ranked matchmaking and ratings.
+{ const play = require('./play'); delete play._test; Object.assign(exports, play); }

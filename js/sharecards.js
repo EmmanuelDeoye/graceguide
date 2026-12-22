@@ -34,7 +34,9 @@ const SHARE_CARD_HEIGHT = 1350;
 // Some cards are shorter (square): a game room, Spirit Life and a forum link carry little
 // text, so the tall format left them mostly empty. Set `short: true` on the card config.
 const SHARE_CARD_HEIGHT_SHORT = 1080;
-function shareCardHeight(config) { return config && config.short ? SHARE_CARD_HEIGHT_SHORT : SHARE_CARD_HEIGHT; }
+// WhatsApp / Instagram Status size (9:16), set with `status: true` (1.9.6).
+const SHARE_CARD_HEIGHT_STATUS = 1920;
+function shareCardHeight(config) { return config && config.status ? SHARE_CARD_HEIGHT_STATUS : (config && config.short ? SHARE_CARD_HEIGHT_SHORT : SHARE_CARD_HEIGHT); }
 
 const SHARE_CARD_COLORS = {
     oliveDark: '#243629',
@@ -1054,6 +1056,25 @@ function shareDailyVerseCard(verse) {
     });
 }
 
+// 6b. Today's Word as a WhatsApp Status picture (9:16), from the Daily Bread card on Home.
+function shareDailyVerseStatus(verse) {
+    if (!verse) return;
+    return openShareSheet({
+        kind: 'dailyVerse',
+        status: true,
+        eyebrow: "Today's Word",
+        icon: '✨',
+        title: verse.reference || 'Verse of the Day',
+        body: verse.text ? `“${verse.text}”` : '',
+        tagline: 'Daily Verse · KJV'
+    }, {
+        url: resolveShareUrl('dailyVerse', parseReferenceForDeepLink(verse.reference) || {}),
+        shareTitle: "GraceGuide — Today's Word",
+        shareText: verse.text ? `"${verse.text}" — ${verse.reference}` : verse.reference
+    });
+}
+window.shareDailyVerseStatus = shareDailyVerseStatus;
+
 // 7. Daily devotional — title + verse + prayer prompt ONLY. The
 // devotional's `body` is deliberately excluded: it's AI-personalized
 // using this specific user's reading/quiz/planner/Ask activity (see
@@ -1142,7 +1163,7 @@ function shareSpiritLifeCard(score) {
         eyebrow: 'Spirit Life',
         title: `${score.title} · Level ${score.level}`,
         body: `My GraceGuide Spirit Life is ${score.points}.`,
-        footer: `Devotion ${score.devotion} • Study ${score.study} • Play ${score.games} day streaks`,
+        footer: `GraceGuide streak ${score.daily || 0} day${(score.daily || 0) === 1 ? '' : 's'}`,
         tagline: 'What is your Spirit Life?'
     }, {
         url: uid ? resolveShareUrl('profile', { uid }) : resolveShareUrl('home'),

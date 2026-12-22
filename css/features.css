@@ -2290,3 +2290,57 @@
 .user-status-lg { font-size: 12.5px; margin: 4px 0 6px; padding: 4px 11px; border-radius: 999px; background: var(--bg-soft, rgba(127, 127, 127, 0.1)); }
 .community-user-name { display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 700; }
 .community-user-name > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+/* ---- "Get the Bible games" card on Home + the menu link: the games are GraceGuide Play now ---- */
+.gg-play-card { display: flex; align-items: center; gap: 16px; cursor: pointer; }
+.gg-play-card h3 { font-weight: 700; font-size: 16px; margin-bottom: 2px; }
+.gg-play-card p { font-size: 13px; color: var(--text-slate); line-height: 1.4; }
+.gg-play-icon { width: 52px; height: 52px; flex-shrink: 0; border-radius: 50%; background: var(--accent-terracotta); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 21px; }
+.drawer-new-pill { margin-left: auto; font-size: 10px; font-weight: 700; letter-spacing: 0.02em; padding: 2px 8px; border-radius: 999px; background: rgba(199,166,90,0.18); color: var(--accent-muted-gold); white-space: nowrap; }
+/* ---- The one GraceGuide streak + Grace Day (1.9.6) ---- */
+.gg-streak-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 2px 16px; cursor: pointer; }
+.gg-streak-chip, .gg-grace-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+.gg-streak-chip { color: var(--terracotta-dark); background: rgba(200, 117, 82, 0.12); border: 1px solid rgba(200, 117, 82, 0.30); }
+.gg-streak-chip.done { color: #fff; background: var(--accent-terracotta); border-color: var(--accent-terracotta); }
+.gg-grace-chip { color: var(--text-slate); background: var(--glass-card, var(--card-white)); border: 1px solid var(--glass-edge, rgba(0,0,0,0.06)); }
+.gg-grace-chip.used { opacity: 0.6; }
+.gg-streak-hint { flex-basis: 100%; font-size: 12px; color: var(--text-slate); margin: -2px 2px 0; }
+[data-theme="dark"] .gg-streak-chip { color: var(--terracotta-light); }
+[data-theme="dark"] .gg-streak-chip.done { color: #fff; }
+.faith-card [data-streak-slot] .gg-streak-row { margin-bottom: 0; }
+/* ---- Daily Bread on Home (1.9.6): Today's Word + three daily steps ---- */
+.card.today-word { position: relative; overflow: hidden; padding: 20px 20px 18px; color: #F8F6F0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0) 45%), var(--primary-deep-olive);
+    border: 1px solid rgba(255,255,255,0.18); box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 14px 30px rgba(48,72,58,0.25); }
+[data-theme="dark"] .card.today-word { background: linear-gradient(135deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0) 45%), #243629; border-color: rgba(199,166,90,0.25); }
+.today-word-mark { position: absolute; right: 14px; top: 26px; font-family: var(--font-display); font-size: 110px; line-height: 1; color: rgba(199,166,90,0.18); pointer-events: none; }
+.today-word-kicker { display: flex; justify-content: space-between; align-items: center; font-size: 11px; letter-spacing: 1.6px; text-transform: uppercase; font-weight: 700; color: var(--accent-muted-gold); }
+.today-word-date { letter-spacing: 0.6px; padding: 3px 10px; border-radius: 999px; color: var(--gold-light); background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); }
+.today-word-verse { position: relative; font-family: var(--font-display); font-size: 21px; line-height: 1.42; margin: 12px 0 8px; color: #F8F6F0; }
+.today-word-ref { font-size: 13px; font-weight: 600; color: #CBD5CD; }
+.today-word-actions { display: flex; gap: 8px; margin-top: 16px; }
+.today-word-actions .btn { flex: 1; justify-content: center; border-radius: 12px; padding: 11px 12px; font-weight: 600; }
+.today-word-amen { background: var(--accent-muted-gold); color: #2b220c; border: none; }
+.today-word-amen.done { background: rgba(199,166,90,0.25); color: var(--gold-light); }
+.today-word-status { background: rgba(255,255,255,0.12); color: #F8F6F0; border: 1px solid rgba(255,255,255,0.25); }
+.amen-pulse { animation: amenPulse 0.8s ease-out; }
+@keyframes amenPulse { 0% { box-shadow: 0 0 0 0 rgba(199,166,90,0.7); } 100% { box-shadow: 0 0 0 18px rgba(199,166,90,0); } }
+
+.daily-bread { padding: 14px 16px; }
+.daily-bread-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.daily-bread-ring { --p: 0; width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center;
+    background: conic-gradient(var(--primary-light) calc(var(--p) * 1%), rgba(48,72,58,0.10) 0); }
+.daily-bread-ring i { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--card-white); color: var(--primary-deep-olive); font-size: 14px; }
+[data-theme="dark"] .daily-bread-ring { background: conic-gradient(var(--accent-muted-gold) calc(var(--p) * 1%), rgba(255,255,255,0.08) 0); }
+[data-theme="dark"] .daily-bread-ring i { color: var(--accent-muted-gold); }
+.daily-bread-title { font-weight: 700; font-size: 15px; }
+.daily-bread-sub { font-size: 12.5px; color: var(--text-slate); }
+.daily-bread-step { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 2px; background: none; border: none; border-top: 1px solid rgba(48,72,58,0.08);
+    font: inherit; font-size: 14px; color: var(--text-charcoal); text-align: left; cursor: pointer; }
+[data-theme="dark"] .daily-bread-step { border-top-color: rgba(255,255,255,0.06); }
+.daily-bread-step > i:first-child { color: var(--text-slate); opacity: 0.5; font-size: 16px; }
+.daily-bread-step.done { color: var(--text-slate); }
+.daily-bread-step.done > i:first-child { color: var(--primary-light); opacity: 1; }
+[data-theme="dark"] .daily-bread-step.done > i:first-child { color: var(--accent-muted-gold); }
+.daily-bread-step span { flex: 1; }
+.daily-bread-go { color: var(--text-slate); font-size: 12px; }

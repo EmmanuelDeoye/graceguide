@@ -909,13 +909,15 @@ body {
 /* ============================================
    CARDS
    ============================================ */
+/* Frosted glass card (1.9.5): see-through white with a bright top edge and
+   a soft shine; the --glass-* values are in css/glass.css. */
 .card {
-    background: var(--card-white);
+    background: var(--glass-sheen, none), var(--glass-card, var(--card-white));
     border-radius: var(--radius-lg);
     padding: var(--spacing-lg);
-    box-shadow: var(--shadow-sm);
+    box-shadow: var(--glass-shine, none), 0 1px 2px rgba(32,37,34,0.04), 0 8px 24px rgba(48,72,58,0.08);
     transition: all var(--transition-base);
-    border: 1px solid rgba(0,0,0,0.04);
+    border: 1px solid var(--glass-edge, rgba(0,0,0,0.04));
 }
 
 .card:hover {
@@ -924,7 +926,7 @@ body {
 }
 
 [data-theme="dark"] .card {
-    border-color: var(--dark-border);
+    border-color: var(--glass-edge, var(--dark-border));
 }
 
 /* ============================================

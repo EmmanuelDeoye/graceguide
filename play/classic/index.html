@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#30483A">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="GraceGuide Play">
+    <meta name="description" content="Five Bible games, a Daily Challenge and leaderboards. Play alone, with your Brethren or anyone online. Every answer leads back to Scripture.">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="img/icons/icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="img/icons/icon-512.png">
+    <link rel="apple-touch-icon" href="img/icons/apple-touch-icon.png">
+    <title>Classics · GraceGuide Play</title>
+    <link rel="stylesheet" href="css/base.css?v=1.0.0">
+    <link rel="stylesheet" href="css/pages.css?v=1.0.0">
+    <link rel="stylesheet" href="css/features.css?v=1.0.0">
+    <link rel="stylesheet" href="css/games.css?v=1.0.0">
+    <link rel="stylesheet" href="css/desktop.css?v=1.0.0">
+    <link rel="stylesheet" href="css/play-app.css?v=1.0.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="gg-play-app">
+    <!-- App Shell -->
+    <div id="app" class="app-shell">
+        <!-- Splash Screen -->
+        <div id="splash-screen" class="splash-screen">
+            <div class="splash-logo">
+                <div class="splash-icon">
+                    <img src="img/logo.png" alt="GraceGuide Play" onerror="this.onerror=null; this.style.display='none'; this.parentElement.classList.add('splash-icon-fallback');">
+                </div>
+                <h1 class="splash-title">GRACE<span class="brand-guide">GUIDE</span> PLAY</h1>
+                <p class="splash-subtitle">Learn the Bible through play</p>
+            </div>
+            <div class="splash-loader">
+                <div class="loader-bar"></div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div id="main-content" class="main-content hidden">
+            <!-- Top Bar -->
+            <header id="top-bar" class="top-bar">
+                <div class="top-bar-left">
+                    <button id="menu-btn" class="icon-btn" aria-label="Menu">
+                        <i class="fas fa-bars"></i>
+                        <span id="menu-unread-dot" class="menu-unread-dot hidden"></span>
+                    </button>
+                    <span class="top-bar-title" id="top-bar-title">Play</span>
+                </div>
+                <div class="top-bar-right">
+                    <button id="space-add-btn" class="icon-btn hidden" aria-label="New post">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                    <button id="back-btn" class="icon-btn hidden" aria-label="Back">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <button id="notif-btn" class="icon-btn" aria-label="Notifications">
+                        <i class="fas fa-bell"></i>
+                        <span id="notif-badge" class="badge hidden">0</span>
+                    </button>
+                    <button id="profile-nav-btn" class="icon-btn profile-nav-btn" aria-label="Profile">
+                        <div id="profile-nav-avatar" class="profile-nav-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Side Drawer -->
+            <div id="drawer-overlay" class="drawer-overlay hidden"></div>
+            <aside id="side-drawer" class="side-drawer">
+                <div class="drawer-header">
+                    <div class="drawer-logo">
+                        <img src="img/logo.png" alt="GraceGuide Play" onerror="this.style.display='none';">
+                        <span>Grace<span class="brand-guide">Guide</span> Play</span>
+                    </div>
+                    <button id="drawer-close" class="icon-btn"><i class="fas fa-times"></i></button>
+                </div>
+                <nav class="drawer-nav">
+                    <a href="#/play" class="drawer-link" data-route="play" data-play-tab="hub"><i class="fas fa-gamepad"></i> Games</a>
+                    <a href="#/play/daily" class="drawer-link" data-route="play" data-play-tab="daily"><i class="fas fa-calendar-day"></i> Daily Challenge</a>
+                    <a href="#/play/leaderboard" class="drawer-link" data-route="play" data-play-tab="leaderboard"><i class="fas fa-ranking-star"></i> Leaderboard</a>
+                    <span class="drawer-divider"></span>
+                    <a href="#/profile" class="drawer-link" data-route="profile"><i class="fas fa-user"></i> My Profile</a>
+                    <a href="#/settings" class="drawer-link" data-route="settings"><i class="fas fa-cog"></i> Settings</a>
+                    <span class="drawer-divider"></span>
+                    <a href="/play/" class="drawer-link play-get-graceguide"><i class="fas fa-dice"></i> Back to GraceGuide Play</a>
+                    <a href="/" class="drawer-link play-get-graceguide"><i class="fas fa-book-bible"></i> Open GraceGuide</a>
+                </nav>
+                <div class="drawer-footer">
+                    <button id="drawer-install-btn" class="btn btn-primary btn-sm btn-block hidden" style="margin-bottom: 8px;">
+                        <i class="fas fa-download"></i> Install App
+                    </button>
+                    <button id="drawer-logout" class="btn btn-outline btn-sm hidden"><i class="fas fa-right-to-bracket"></i> Sign In</button>
+                </div>
+            </aside>
+
+            <!-- Page Container -->
+            <main id="page-container" class="page-container">
+                <!-- Dynamic views rendered here -->
+            </main>
+
+            <!-- Bottom Navigation -->
+            <nav id="bottom-nav" class="bottom-nav bottom-nav-3">
+                <a href="#/play" class="nav-item" data-route="play" data-play-tab="hub">
+                    <i class="fas fa-gamepad"></i>
+                    <span>Games</span>
+                </a>
+                <a href="#/play/daily" class="nav-item nav-center" data-route="play" data-play-tab="daily">
+                    <div class="nav-center-circle">
+                        <i class="fas fa-calendar-day"></i>
+                    </div>
+                    <span>Daily</span>
+                </a>
+                <a href="#/play/leaderboard" class="nav-item" data-route="play" data-play-tab="leaderboard">
+                    <i class="fas fa-ranking-star"></i>
+                    <span>Ranks</span>
+                </a>
+            </nav>
+
+            <!-- Toast Container -->
+            <div id="toast-container" class="toast-container"></div>
+
+            <!-- Modal Container -->
+            <div id="modal-container" class="modal-container hidden"></div>
+
+            <!-- Bottom Sheet Container -->
+            <div id="sheet-container" class="sheet-container hidden"></div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-storage-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging-compat.js"></script>
+
+    <!-- GraceGuide Play: the GraceGuide shell (sign-in, profile, Brethren, settings) plus the games -->
+    <script src="js/config.js?v=1.0.0"></script>
+    <script src="js/core.js?v=1.0.0"></script>
+    <script src="js/features.js?v=1.0.0"></script>
+    <script src="js/streaks.js?v=1.0.0"></script>
+    <script src="js/community.js?v=1.0.0"></script>
+    <script src="js/presence.js?v=1.0.0"></script>
+    <script src="js/messaging.js?v=1.0.0"></script>
+    <script src="js/quiz.js?v=1.0.0"></script>
+    <script src="js/sharecards.js?v=1.0.0"></script>
+    <script src="js/games-boot.js?v=1.0.0"></script>
+    <script src="js/games-bank.js?v=1.0.0" async></script>
+    <script src="js/games-core.js?v=1.0.0"></script>
+    <script src="js/games-net.js?v=1.0.0"></script>
+    <script src="js/games-play.js?v=1.0.0"></script>
+    <script src="js/games.js?v=1.0.0"></script>
+    <script src="js/play-app.js?v=1.0.0"></script>
+    <script src="js/pwa.js?v=1.0.0"></script>
+</body>
+</html>

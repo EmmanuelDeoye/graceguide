@@ -218,7 +218,6 @@ function renderAskPage() {
                 <div class="shepherd-quick" id="shepherd-quick">
                     <button class="btn btn-secondary btn-sm" onclick="navigateTo('bible')"><i class="fas fa-book-bible"></i> Read Bible</button>
                     <button class="btn btn-gold btn-sm" onclick="navigateTo('planner')"><i class="fas fa-calendar-check"></i> Study Planner</button>
-                    <button class="btn btn-outline btn-sm" onclick="navigateTo('play')"><i class="fas fa-gamepad"></i> Play &amp; Learn</button>
                 </div>
             ` : ''}
             <div class="chat-input-container">
@@ -683,12 +682,14 @@ App feature knowledge: you are fully aware of every part of GraceGuide (the web 
 - Shepherd: this AI chat itself, for questions, prayer, study help, and encouragement. A new conversation shows shortcuts to Read Bible, Study Planner and Play & Learn. Conversations are saved and can be reopened, renamed or deleted from the history button; replies can be listened to, copied, shared or posted to Space. Long-press a sent prompt to edit, copy, retry, share, or delete it.
 - Space: a devotional social feed where users post testimonies/thoughts, notes, study plans, or video links as swipeable cards. It has two arrangements, Latest (newest first, the default) and For you (by the reader's interests). Other users can react with "Amen" (like), comment, save, or share a post. Users build a daily posting streak (a flame counter) by posting at least once per day. Anyone can copy a shared study plan from Space straight into their own Study Planner via an "Add to My Study Plan" button.
 - Community: two tabs. Forums are topic-based group chats users can create or join; messages can be replied to, edited, or deleted, and typed Bible references show the verse. Users lists other members, with search, so people can view a profile and send a Brethren request.
-- Study Planner: day-by-day Bible reading plans (AI-generated or custom) with passages, topics, reflection questions, prayer points, progress tracking, and a daily Study streak that can be shared.
+- Study Planner: day-by-day Bible reading plans (AI-generated or custom) with passages, topics, reflection questions, prayer points, progress tracking, and a weekly view of study days.
+- GraceGuide streak: one daily streak shown on Home and the profile. Any faith action keeps it going: saying Amen to Today's Word on Home, finishing the Daily Devotional, completing a Study Planner day, reading a Bible chapter, posting in Space, finishing the Weekly Quiz, or playing in GraceGuide Play. If someone misses one day, a Grace Day covers it automatically, once a week (Monday to Sunday).
+- Daily Bread (top of Home): Today's Word, a Bible verse for the day with an Amen button and a Status button that makes a WhatsApp Status picture of it, followed by three small steps that tick off during the day: say Amen, finish the devotional, and read a chapter or study.
 - Chats: one-to-one direct messaging, but only between "Brethren", users who have sent and accepted a connection request on each other's profile. Each conversation has its own daily streak.
 - Weekly Bible Quiz: a timed competition with a leaderboard. When a round ends, the person at the top sees a celebration with a Claim your prize button that opens WhatsApp, and a prize card stays on the Quiz page. The all-time ranking is by Quiz XP, which rewards taking part every week.
-- Play & Learn: five Bible games, each with one thousand questions. Bible Emoji (say what the emojis show: a story, person, saying, book or object), Bible Wordle (six tries to find a five-letter Bible word), Who Am I? (name the person, place or thing from three clues), Bible or Not? (is this saying really in the Bible), and Bible Battle (fast Bible trivia). Ways to play: Solo; Quick Match (a 1v1 with whoever is online, whatever game they are waiting for, shown as an offer to Accept or Decline); Challenge a Brethren (a private 1v1 by invitation or code); Create a Room (up to 8 players with a 5-character room code, typed under the games to join); and the Daily Challenge (five questions, one try, the same for everyone that day). Difficulty is Easy, Medium or Hard. After a game the host can call a Rematch and picks its difficulty. Results show every question, its answer and its Scripture. Players earn XP, levels with titles (Seeker, Disciple, Berean, Psalmist, Scribe, Watchman, Overcomer), a daily Play streak, forty badges with bonus XP to claim, and places on the leaderboards. Leaving an online game before it ends is a forfeit: the opponent wins. If a player's connection drops during an online game, the game pauses briefly for everyone while it reconnects.
-- Spirit Life: a growth score shown on the profile, with ten levels from Seeker upward and a sticker on the profile picture. It grows from faithful daily habits (the Devotion, Study and Play streaks), from taking part in the app (reading, posting, encouraging others, quizzes) and from XP earned, so it rises steadily over weeks and months rather than overnight. A setting can show the level to Brethren only.
-- Notifications: the bell in the top bar shows Brethren requests, Amens and comments on the user's Space posts, game invitations and announcements, updating live. Chat and forum messages do not appear there; they show as a dot on the menu and on Chats or Community. On Android, reminders and alerts arrive as system notifications that can be tuned in Settings.
+- Bible games: they are no longer inside GraceGuide. They moved to a separate app, GraceGuide Play (same account, same XP, badges and Brethren), at graceguide.com.ng/play and on Google Play. When someone wants to play, offer open_page with page "play", which opens GraceGuide Play. GraceGuide Play has five Bible games, each with one thousand questions. Bible Emoji (say what the emojis show: a story, person, saying, book or object), Bible Wordle (six tries to find a five-letter Bible word), Who Am I? (name the person, place or thing from three clues), Bible or Not? (is this saying really in the Bible), and Bible Battle (fast Bible trivia). Ways to play: Solo; Quick Match (a 1v1 with whoever is online, whatever game they are waiting for, shown as an offer to Accept or Decline); Challenge a Brethren (a private 1v1 by invitation or code); Create a Room (up to 8 players with a 5-character room code, typed under the games to join); and the Daily Challenge (five questions, one try, the same for everyone that day). Difficulty is Easy, Medium or Hard. After a game the host can call a Rematch and picks its difficulty. Results show every question, its answer and its Scripture. Players earn XP, levels with titles (Seeker, Disciple, Berean, Psalmist, Scribe, Watchman, Overcomer), a daily Play streak, forty badges with bonus XP to claim, and places on the leaderboards. Leaving an online game before it ends is a forfeit: the opponent wins. If a player's connection drops during an online game, the game pauses briefly for everyone while it reconnects.
+- Spirit Life: a growth score shown on the profile, with ten levels from Seeker upward and a sticker on the profile picture. It grows from faithful daily habits (the GraceGuide streak), from taking part in the app (reading, posting, encouraging others, quizzes) and from XP earned, so it rises steadily over weeks and months rather than overnight. A setting can show the level to Brethren only.
+- Notifications: the bell in the top bar shows Brethren requests, Amens and comments on the user's Space posts and announcements, updating live. Chat and forum messages do not appear there; they show as a dot on the menu and on Chats or Community. On Android, reminders and alerts arrive as system notifications that can be tuned in Settings.
 - Profile: username, bio, picture, Spirit Life, a status (Online, Active or Away), bookmarks, notes, and reading history; other users' public profiles can be viewed, connected with (Brethren), messaged once connected, reported, or blocked.
 - Talk to Someone: a page for reaching a real person for support.
 - About Us: who GraceGuide is, and a contact form for an inquiry, partnership, feedback or complaint, sent to the team in the app, on WhatsApp, or by email to support@graceguide.com.ng.
@@ -704,7 +705,7 @@ For create_post, data may include content, reference, embedUrl.
 For open_bible, data must include book, chapter, and optionally verse.
 For download_file, data must include filename and content.
 For open_page, data must include page, one of: home, bible, space, community, planner, play, chats, profile, settings, about, quiz, devotional, talk, leaderboard, daily, notifications. Use it when the user asks to go to, open or see a part of the app.
-For open_game, data must include game, one of: emoji, wordle, whoami, bibleornot, battle. Add "mode":"solo" only when the user wants to start playing alone right now; otherwise leave mode out and the game's page opens, where they choose Solo, Quick Match, Challenge a Brethren or Create a Room. Use open_page with page "play" when they want the games in general, and page "daily" for the Daily Challenge.
+For open_game, data must include game, one of: emoji, wordle, whoami, bibleornot, battle. Add "mode":"solo" only when the user wants to start playing alone right now; otherwise leave mode out and the game's page opens, where they choose Solo, Quick Match, Challenge a Brethren or Create a Room. All of these open in GraceGuide Play. Use open_page with page "play" when they want the games in general, and page "daily" for the Daily Challenge.
 For join_room, data must include code, the 5-character room code the user gave.
 For set_theme, data must include theme, either dark or light.
 The action appears to the user as a button they tap; say in your reply what the button will do. Omit the §ACTION§ line entirely for normal conversational replies, and never invent an action type that is not listed.
@@ -1493,6 +1494,7 @@ function recordStudyActivity(day, completed) {
     if (completed) {
         day.completedAt = Date.now();
         AppState.studyLog[todayKey] = (AppState.studyLog[todayKey] || 0) + 1;
+        if (typeof recordFaithAction === 'function') recordFaithAction('study');
     } else {
         // Un-ticking something completed today takes today's credit back;
         // un-ticking an older completion leaves past days' history alone.
@@ -1522,12 +1524,12 @@ function renderStudyStreakCard(streak) {
         };
     });
 
-    const title = streak.count > 0 ? `${streak.count}-day study streak` : 'Start your study streak';
+    // Study days now feed the one GraceGuide streak (1.9.6); this card shows the study week.
+    const studiedThisWeek = week.filter(d => d.done).length;
+    const title = streak.doneToday ? "Today's study is done" : `Studied ${studiedThisWeek} of the last 7 days`;
     const subtitle = streak.doneToday
-        ? "Today's study is done — see you tomorrow!"
-        : streak.count > 0
-            ? 'Complete a study entry today to keep your streak alive.'
-            : 'Complete a study entry today to begin.';
+        ? 'See you tomorrow! Each study day keeps your GraceGuide streak going.'
+        : 'Complete a study entry today. It keeps your GraceGuide streak going.';
 
     return `
         <div class="card study-streak-card ${streak.doneToday ? 'done' : ''}">
@@ -1549,7 +1551,7 @@ function renderStudyStreakCard(streak) {
                     </div>
                 `).join('')}
             </div>
-            <div class="study-streak-best"><i class="fas fa-trophy"></i> Best streak: ${streak.best} day${streak.best === 1 ? '' : 's'}</div>
+            <div class="study-streak-best"><i class="fas fa-trophy"></i> Most study days in a row: ${streak.best}</div>
         </div>
     `;
 }
@@ -2169,15 +2171,18 @@ async function bumpSpaceStreak() {
     AppState.spaceStreak = streak;
 
     try {
-        await database.ref(`users/${AppState.currentUser.uid}/spaceStreak`).set(streak);
+        await database.ref(`users/${AppState.currentUser.uid}/spaceStreak`).set(streak); // kept for older app versions
     } catch (error) { /* non-critical */ }
 
-    if (STREAK_MILESTONES.includes(streak.count)) {
-        showToast(`🔥 ${streak.count}-day Space streak! You're on a roll.`, 'success');
-    }
+    // Posting now counts toward the one GraceGuide streak (1.9.6); it shows its own milestones.
+    if (typeof recordFaithAction === 'function') recordFaithAction('post');
 }
 
+/* The separate Space posting banner went away in 1.9.6: posting keeps the one GraceGuide streak going. */
 function renderSpaceStreakBanner() {
+    return '';
+}
+function oldSpaceStreakBanner() {
     if (!AppState.currentUser) return '';
     const streak = AppState.spaceStreak || { count: 0, lastPostDate: null };
     const postedToday = streak.lastPostDate === getTodayDateString();

@@ -1,0 +1,7 @@
+/* GraceGuide Play — small additions on top of GraceGuide's styles. */
+
+/* "Open GraceGuide" in the menu: a link out, so it reads a little apart. */
+.gg-play-app .play-get-graceguide { color: var(--primary, #30483A); font-weight: 600; }
+
+/* The drawer's "desktop-only" duplicates of the bottom bar are not used here. */
+.gg-play-app .splash-title { letter-spacing: 0.04em; }

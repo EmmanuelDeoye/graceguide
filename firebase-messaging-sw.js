@@ -51,10 +51,15 @@ self.addEventListener('notificationclick', (event) => {
   // Game invitation → "Decline": just dismiss it (the invite expires by itself).
   if (event.action === 'decline') return;
   const targetUrl = event.notification.data?.url || '/';
+  // GraceGuide Play (/play/) and GraceGuide (/) share this site: a game invitation goes to an
+  // open Play tab, anything else to an open GraceGuide tab, or a new window if there is none.
+  const isPlayPath = (path) => path === '/play' || path.startsWith('/play/');
+  const wantsPlay = isPlayPath(new URL(targetUrl, self.location.origin).pathname);
 
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
       for (const client of clientList) {
+        if (isPlayPath(new URL(client.url).pathname) !== wantsPlay) continue;
         if ('focus' in client) {
           client.postMessage({ type: 'notification-click', url: targetUrl });
           return client.focus();

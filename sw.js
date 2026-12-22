@@ -17,7 +17,7 @@
 
 // Bump this whenever the shell list below changes so old caches get
 // cleaned up and clients pick up the new files.
-const CACHE_VERSION = 'graceguide-shell-v20';
+const CACHE_VERSION = 'graceguide-shell-v23';
 
 const APP_SHELL = [
   '/',
@@ -26,8 +26,8 @@ const APP_SHELL = [
   '/css/base.css',
   '/css/pages.css',
   '/css/features.css',
-  '/css/games.css',
   '/css/desktop.css',
+  '/css/glass.css',
   '/js/config.js',
   '/js/core.js',
   '/js/features.js',
@@ -37,12 +37,6 @@ const APP_SHELL = [
   '/js/messaging.js',
   '/js/quiz.js',
   '/js/sharecards.js',
-  '/js/games-boot.js',
-  '/js/games-bank.js',
-  '/js/games-core.js',
-  '/js/games-net.js',
-  '/js/games-play.js',
-  '/js/games.js',
   '/js/pwa.js',
   '/img/logo.png',
   '/img/icons/icon-192.png',
@@ -71,7 +65,8 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(
-        keys.filter((key) => key !== CACHE_VERSION).map((key) => caches.delete(key))
+        // Only GraceGuide's own old caches: GraceGuide Play (/play/, same site) keeps its own.
+        keys.filter((key) => key.startsWith('graceguide-shell-') && key !== CACHE_VERSION).map((key) => caches.delete(key))
       ))
       .then(() => self.clients.claim())
   );
@@ -132,6 +127,9 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (NEVER_CACHE_HOSTS.some((host) => url.hostname.includes(host))) return;
   if (url.origin !== self.location.origin) return;
+  // GraceGuide Play lives at /play/ with its own service worker: never answer for it here
+  // (otherwise opening /play/ would show GraceGuide's index.html).
+  if (url.pathname === '/play' || url.pathname.startsWith('/play/')) return;
 
   // Opening / reloading the app: always the latest page when online.
   // admin.html and delete-account.html are pages of their own, not the app.

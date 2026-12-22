@@ -64,7 +64,7 @@ function watchForAppUpdate(registration) {
 
     navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (!hadController || appUpdateReloading) return;
-        const busy = AppState.modalOpen || AppState.sheetOpen || ['play', 'group-chat', 'dm-thread', 'ask'].includes(AppState.currentRoute)
+        const busy = AppState.modalOpen || AppState.sheetOpen || ['group-chat', 'dm-thread', 'ask'].includes(AppState.currentRoute)
             || /^(INPUT|TEXTAREA)$/.test((document.activeElement && document.activeElement.tagName) || '');
         if (Date.now() - APP_OPENED_AT < 15000 && !busy) { appUpdateReloading = true; window.location.reload(); }
         else showAppUpdateBar();
@@ -333,7 +333,9 @@ function showInAppNotificationPopup(title, body, data = {}) {
         clearTimeout(autoDismissTimer);
         dismiss();
         const path = (data.url || '').replace(/^\/?#?\/?/, '');
-        if (path.includes('/') && typeof navigateToHash === 'function') {
+        if (/^\/play(\/|$)/.test(data.url || '')) {
+            window.location.href = data.url; // a game invitation: GraceGuide Play
+        } else if (path.includes('/') && typeof navigateToHash === 'function') {
             navigateToHash('#/' + path); // deep links like space/post/ID
         } else if (data.url && typeof navigateTo === 'function') {
             navigateTo(path || 'home');
@@ -347,6 +349,7 @@ function showInAppNotificationPopup(title, body, data = {}) {
 if ('serviceWorker' in navigator) {
     navigator.serviceWorker.addEventListener('message', (event) => {
         if (event.data?.type === 'notification-click' && event.data.url) {
+            if (/^\/play(\/|$)/.test(event.data.url)) { window.location.href = event.data.url; return; }
             const route = event.data.url.replace('/#/', '').replace(/^\//, '') || 'home';
             navigateTo(route);
         }
