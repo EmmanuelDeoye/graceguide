@@ -1,0 +1,43 @@
+{
+  "prayerWall": {
+    ".read": "auth != null",
+    ".indexOn": ["createdAt", "expiresAt"],
+    "$id": {
+      ".write": "auth != null && ((!data.exists() && newData.exists() && (newData.child('anon').val() == true || newData.child('uid').val() == auth.uid)) || (data.exists() && (root.child('prayerWallOwners').child($id).val() == auth.uid || root.child('admins').child(auth.uid).exists() || auth.token.email == 'godledtech@gmail.com')))",
+      ".validate": "newData.hasChildren(['text', 'anon', 'createdAt', 'expiresAt'])",
+      "text": { ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 500" },
+      "anon": { ".validate": "newData.isBoolean()" },
+      "uid": { ".validate": "newData.isString() && newData.parent().child('anon').val() == false" },
+      "name": { ".validate": "newData.isString() && newData.val().length <= 60 && newData.parent().child('anon').val() == false" },
+      "createdAt": { ".validate": "newData.isNumber() && (data.exists() ? newData.val() == data.val() : (newData.val() >= now - 600000 && newData.val() <= now + 600000))" },
+      "expiresAt": { ".validate": "newData.isNumber() && newData.val() == newData.parent().child('createdAt').val() + 604800000" },
+      "answered": { ".validate": "newData.isBoolean()" },
+      "prayedCount": { ".validate": "newData.isNumber() && (data.exists() ? newData.val() == data.val() : newData.val() == 0)" },
+      "reportCount": { ".validate": "newData.isNumber() && (data.exists() ? newData.val() == data.val() : newData.val() == 0)" },
+      "hidden": { ".validate": "newData.isBoolean() && (data.exists() ? newData.val() == data.val() : newData.val() == false)" },
+      "prayed": {
+        "$uid": {
+          ".write": "auth != null && auth.uid == $uid",
+          ".validate": "newData.isNumber()"
+        }
+      },
+      "$other": { ".validate": false }
+    }
+  },
+  "prayerWallOwners": {
+    ".indexOn": ".value",
+    "$id": {
+      ".read": "auth != null && data.val() == auth.uid",
+      ".write": "auth != null && ((!data.exists() && newData.val() == auth.uid) || (data.val() == auth.uid && !newData.exists()))"
+    }
+  },
+  "prayerReports": {
+    ".read": "auth != null && (root.child('admins').child(auth.uid).exists() || auth.token.email == 'godledtech@gmail.com')",
+    "$id": {
+      "$uid": {
+        ".write": "auth != null && auth.uid == $uid && !data.exists()",
+        ".validate": "newData.hasChildren(['reason', 'at']) && newData.child('reason').isString() && newData.child('reason').val().length <= 200"
+      }
+    }
+  }
+}

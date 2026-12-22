@@ -1,0 +1,20 @@
+{
+  "challenges": {
+    ".read": "auth != null",
+    ".write": "auth != null && (root.child('admins').child(auth.uid).exists() || auth.token.email == 'godledtech@gmail.com')"
+  },
+  "challengeProgress": {
+    "$challengeId": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid == $uid",
+        ".validate": "newData.hasChildren(['joinedAt']) && newData.child('joinedAt').isNumber()",
+        "name": { ".validate": "newData.isString() && newData.val().length <= 60" },
+        "days": { "$day": { ".validate": "newData.isNumber()" } },
+        "finishedAt": { ".validate": "newData.isNumber()" },
+        "joinedAt": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

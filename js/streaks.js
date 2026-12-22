@@ -425,7 +425,7 @@
             '<p style="font-size:28px; font-weight:800; margin:4px 0;">' + st.count + ' day' + (st.count === 1 ? '' : 's') + '</p>' +
             (best > st.count ? '<p class="text-muted" style="font-size:13px; margin-bottom:10px;">Best: ' + best + ' days</p>' : '') +
             '<p style="font-size:14px; margin:10px 0 6px;"><strong>Any one of these keeps it going each day:</strong></p>' +
-            '<p class="text-muted" style="font-size:14px; line-height:1.7;">Say Amen to Today\'s Word<br>Finish the Daily Devotional<br>Complete a Study Planner day<br>Read a Bible chapter<br>Post in Space<br>Finish the Weekly Quiz<br>Play in GraceGuide Play</p>' +
+            '<p class="text-muted" style="font-size:14px; line-height:1.7;">Say Amen to Today\'s Word<br>Finish the Daily Devotional<br>Complete a Study Planner day<br>Read a Bible chapter<br>Post in Space<br>Pray on the Prayer Wall<br>Finish the Weekly Quiz<br>Play in GraceGuide Play</p>' +
             '<p style="font-size:14px; margin:12px 0 4px;"><strong><i class="fas fa-shield-heart"></i> Grace Day</strong></p>' +
             '<p class="text-muted" style="font-size:14px;">Everyone has a bad day. If you miss one day, a Grace Day covers it on its own, once a week. ' +
             (st.graceLeft ? 'You have one this week.' : 'You have used this week\'s; a new one comes on Monday.') + '</p>');

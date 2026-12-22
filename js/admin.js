@@ -251,6 +251,7 @@ function renderTab(tab) {
         notifications: renderNotificationsTab,
         messages: renderMessagesTab,
         quiz: renderQuizTab,
+        challenge: renderChallengeTab,
         space: renderSpaceTab,
         settings: renderSettingsTab,
         admins: renderAdminsTab
@@ -1502,6 +1503,112 @@ async function addGeneratedToQuestionBank() {
 function adminDisplayName(uid, fallback) {
     const dir = AdminState.userDirectory || {};
     return (uid && dir[uid] && dir[uid].username) || fallback || 'Anonymous';
+}
+
+/* ============================================
+   CHALLENGE TAB (engagement Phase 3)
+   One monthly group challenge at a time, at challenges/current:
+     { id, title, about, passages: [{ b: book, c: chapter }], days, startDate: 'YYYY-MM-DD', goal, createdAt }
+   People join in the app (challengeProgress/{id}/{uid}); reading a day's chapter ticks it off.
+   Rules: challenge.rules.json (paste into the Firebase console).
+   ============================================ */
+function chapterRun(book, from, count) { return Array.from({ length: count }, (_, i) => ({ b: book, c: from + i })); }
+const CHALLENGE_PRESETS = [
+    { key: 'john21', title: '21 Days in John', about: 'Walk with Jesus through the Gospel of John, one chapter a day.', passages: chapterRun('John', 1, 21) },
+    { key: 'proverbs31', title: 'Proverbs in a Month', about: 'A chapter of wisdom for every day of the month.', passages: chapterRun('Proverbs', 1, 31) },
+    { key: 'psalms30', title: '30 Days in the Psalms', about: 'Pray and sing through the first thirty Psalms.', passages: chapterRun('Psalm', 1, 30) },
+    { key: 'mark16', title: 'Mark in 16 Days', about: 'The fastest-moving Gospel, start to finish.', passages: chapterRun('Mark', 1, 16) },
+    { key: 'romans16', title: 'Romans in 16 Days', about: 'Grace, faith and new life, chapter by chapter.', passages: chapterRun('Romans', 1, 16) },
+    { key: 'lent40', title: 'Lent 40: Luke and Acts', about: 'Forty days from the birth of Jesus to the growth of the early church.', passages: chapterRun('Luke', 1, 24).concat(chapterRun('Acts', 1, 16)) },
+    { key: 'advent', title: 'Advent: The Promised King', about: 'Prophecy and fulfilment for the season before Christmas.', passages: chapterRun('Isaiah', 40, 16).concat(chapterRun('Matthew', 1, 2), chapterRun('Luke', 1, 2), [{ b: 'John', c: 1 }]) }
+];
+function passageLabel(p) { return p.b + ' ' + p.c; }
+
+async function renderChallengeTab() {
+    const cur = (await database.ref('challenges/current').once('value')).val();
+    let stats = null;
+    if (cur && cur.id) {
+        const prog = (await database.ref('challengeProgress/' + cur.id).once('value').catch(() => null))?.val() || {};
+        const people = Object.values(prog);
+        stats = {
+            joined: people.length,
+            chapters: people.reduce((n, p) => n + Object.keys((p && p.days) || {}).length, 0),
+            finished: people.filter(p => p && p.finishedAt).length
+        };
+    }
+    const today = new Date().toISOString().slice(0, 10);
+    $('#admin-content').innerHTML = `
+        <div class="admin-panel">
+            <h2>Current challenge</h2>
+            ${cur && cur.id ? `
+                <p style="font-size:18px; font-weight:700; margin-bottom:4px;">${escapeHtml(cur.title)}</p>
+                <p class="text-muted" style="margin-bottom:12px;">${escapeHtml(cur.about || '')}<br>Starts ${escapeHtml(cur.startDate)} · ${cur.days} days · ${escapeHtml(passageLabel(cur.passages[0]))} to ${escapeHtml(passageLabel(cur.passages[cur.passages.length - 1]))}</p>
+                <div class="admin-stats-grid">
+                    <div class="admin-stat-card"><div class="value">${stats.joined}</div><div class="label">Joined</div></div>
+                    <div class="admin-stat-card"><div class="value">${stats.chapters} / ${cur.goal}</div><div class="label">Chapters read together</div></div>
+                    <div class="admin-stat-card"><div class="value">${stats.finished}</div><div class="label">Finished</div></div>
+                </div>
+                <button class="btn btn-outline btn-sm" id="challenge-end"><i class="fas fa-stop"></i> End this challenge</button>
+            ` : '<p class="text-muted">No challenge is running. Choose one below.</p>'}
+        </div>
+        <div class="admin-panel">
+            <h2>Start a new challenge</h2>
+            <p class="text-muted" style="margin-bottom:12px; font-size:13px;">Starting a new one replaces the current challenge. People who join read one chapter a day; reading it in the Bible ticks the day off.</p>
+            <div class="admin-form-grid">
+                <div class="admin-form-row">
+                    <label>Challenge</label>
+                    <select id="challenge-preset" class="form-input">
+                        ${CHALLENGE_PRESETS.map(p => `<option value="${p.key}">${escapeHtml(p.title)} (${p.passages.length} days)</option>`).join('')}
+                        <option value="custom">Custom: one book, chapter by chapter</option>
+                    </select>
+                </div>
+                <div class="admin-form-row">
+                    <label>Start date</label>
+                    <input type="date" id="challenge-start" class="form-input" value="${today}">
+                </div>
+            </div>
+            <div id="challenge-custom" class="admin-form-grid hidden">
+                <div class="admin-form-row"><label>Title</label><input type="text" id="challenge-title" class="form-input" maxlength="60" placeholder="e.g. 10 Days in James and Jude"></div>
+                <div class="admin-form-row"><label>Book</label><input type="text" id="challenge-book" class="form-input" placeholder="e.g. Philippians (as in the app's Bible: Psalm, 1 John, Song of Solomon)"></div>
+                <div class="admin-form-row"><label>First chapter</label><input type="number" id="challenge-from" class="form-input" min="1" value="1"></div>
+                <div class="admin-form-row"><label>Number of days</label><input type="number" id="challenge-count" class="form-input" min="3" max="60" value="10"></div>
+                <div class="admin-form-row"><label>One-line description</label><input type="text" id="challenge-about" class="form-input" maxlength="140"></div>
+            </div>
+            <div class="admin-form-row">
+                <label>Community goal (chapters read together)</label>
+                <input type="number" id="challenge-goal" class="form-input" min="10" placeholder="Leave blank for days × 50">
+            </div>
+            <button class="btn btn-primary" id="challenge-start-btn"><i class="fas fa-flag-checkered"></i> Start challenge</button>
+        </div>`;
+
+    $('#challenge-preset').addEventListener('change', (e) => $('#challenge-custom').classList.toggle('hidden', e.target.value !== 'custom'));
+    const end = $('#challenge-end');
+    if (end) end.addEventListener('click', async () => {
+        if (!confirm('End "' + cur.title + '" now? It leaves the app straight away.')) return;
+        await database.ref('challenges/history/' + cur.id).set(Object.assign({}, cur, { endedAt: Date.now() }));
+        await database.ref('challenges/current').remove();
+        showToast('Challenge ended.', 'success');
+        renderChallengeTab();
+    });
+    $('#challenge-start-btn').addEventListener('click', async () => {
+        const key = $('#challenge-preset').value;
+        let preset = CHALLENGE_PRESETS.find(p => p.key === key);
+        if (key === 'custom') {
+            const book = $('#challenge-book').value.trim(), from = parseInt($('#challenge-from').value, 10), count = parseInt($('#challenge-count').value, 10);
+            const title = $('#challenge-title').value.trim();
+            if (!book || !title || !(from >= 1) || !(count >= 3 && count <= 60)) { showToast('Fill in the title, book, first chapter and number of days (3 to 60).', 'warning'); return; }
+            preset = { title, about: $('#challenge-about').value.trim(), passages: chapterRun(book, from, count) };
+        }
+        const startDate = $('#challenge-start').value;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate)) { showToast('Choose a start date.', 'warning'); return; }
+        const goal = parseInt($('#challenge-goal').value, 10) || preset.passages.length * 50;
+        if (cur && cur.id && !confirm('This replaces "' + cur.title + '". Continue?')) return;
+        const id = 'ch_' + startDate.replace(/-/g, '') + '_' + Math.random().toString(36).slice(2, 7);
+        if (cur && cur.id) await database.ref('challenges/history/' + cur.id).set(Object.assign({}, cur, { endedAt: Date.now() }));
+        await database.ref('challenges/current').set({ id, title: preset.title, about: preset.about || '', passages: preset.passages, days: preset.passages.length, startDate, goal, createdAt: Date.now() });
+        showToast('"' + preset.title + '" is set. It shows in the app on ' + startDate + '.', 'success');
+        renderChallengeTab();
+    });
 }
 
 async function renderSpaceTab() {

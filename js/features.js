@@ -193,7 +193,7 @@ function renderAskPage() {
             <div class="chat-header">
                 <div class="chat-header-title">
                     <i class="fas fa-dove"></i>
-                    <span id="chat-conversation-title">${AppState.currentConversationId ? escapeHtml(AppState.aiConversations.find(c => c.id === AppState.currentConversationId)?.title || 'Shepherd') : 'Shepherd'}</span>
+                    ${AppState.shepherdPrivate ? '<i class="fas fa-lock shepherd-private-lock" title="Private: not saved"></i>' : ''}<span id="chat-conversation-title">${AppState.shepherdPrivate ? 'Private question' : AppState.currentConversationId ? escapeHtml(AppState.aiConversations.find(c => c.id === AppState.currentConversationId)?.title || 'Shepherd') : 'Shepherd'}</span>
                 </div>
                 <div class="chat-header-actions">
                     <button class="icon-btn" id="chat-voice-btn" aria-label="Voice settings">
@@ -683,7 +683,9 @@ App feature knowledge: you are fully aware of every part of GraceGuide (the web 
 - Space: a devotional social feed where users post testimonies/thoughts, notes, study plans, or video links as swipeable cards. It has two arrangements, Latest (newest first, the default) and For you (by the reader's interests). Other users can react with "Amen" (like), comment, save, or share a post. Users build a daily posting streak (a flame counter) by posting at least once per day. Anyone can copy a shared study plan from Space straight into their own Study Planner via an "Add to My Study Plan" button.
 - Community: two tabs. Forums are topic-based group chats users can create or join; messages can be replied to, edited, or deleted, and typed Bible references show the verse. Users lists other members, with search, so people can view a profile and send a Brethren request.
 - Study Planner: day-by-day Bible reading plans (AI-generated or custom) with passages, topics, reflection questions, prayer points, progress tracking, and a weekly view of study days.
-- GraceGuide streak: one daily streak shown on Home and the profile. Any faith action keeps it going: saying Amen to Today's Word on Home, finishing the Daily Devotional, completing a Study Planner day, reading a Bible chapter, posting in Space, finishing the Weekly Quiz, or playing in GraceGuide Play. If someone misses one day, a Grace Day covers it automatically, once a week (Monday to Sunday).
+- GraceGuide streak: one daily streak shown on Home and the profile. Any faith action keeps it going: saying Amen to Today's Word on Home, finishing the Daily Devotional, completing a Study Planner day, reading a Bible chapter, posting in Space, praying on the Prayer Wall, finishing the Weekly Quiz, or playing in GraceGuide Play. If someone misses one day, a Grace Day covers it automatically, once a week (Monday to Sunday).
+- Prayer Wall (menu, and a card on Home): anyone signed in can ask for prayer, by name or anonymously, and tap "I prayed for you"; the person is told when people pray. Requests stay for 7 days, can be marked Answered, and can be reported.
+- Monthly challenge (a card on Home, chosen by the GraceGuide team): a group Bible-reading challenge such as "21 Days in John", one chapter a day. Join it on Home; reading the day's chapter in the Bible ticks it off, missed days can be caught up, and everyone's chapters add up to one shared community goal. Finishers get a celebration, a share card and a Finisher mark on their profile.
 - Daily Bread (top of Home): Today's Word, a Bible verse for the day with an Amen button and a Status button that makes a WhatsApp Status picture of it, followed by three small steps that tick off during the day: say Amen, finish the devotional, and read a chapter or study.
 - Chats: one-to-one direct messaging, but only between "Brethren", users who have sent and accepted a connection request on each other's profile. Each conversation has its own daily streak.
 - Weekly Bible Quiz: a timed competition with a leaderboard. When a round ends, the person at the top sees a celebration with a Claim your prize button that opens WhatsApp, and a prize card stays on the Quiz page. The all-time ranking is by Quiz XP, which rewards taking part every week.
@@ -736,7 +738,7 @@ A §CRISIS§ line can appear together with or instead of an §ACTION§ line, eac
             model: 'deepseek-chat',
             messages: [
                 { role: 'system', content: systemPrompt },
-                { role: 'system', content: userContext },
+                ...(AppState.shepherdPrivate ? [{ role: 'system', content: SHEPHERD_PRIVATE_PROMPT }] : [{ role: 'system', content: userContext }]),
                 ...recentHistory,
                 { role: 'user', content: message }
             ],
@@ -1222,6 +1224,7 @@ async function loadAIConversationsList() {
 
 async function saveCurrentConversation() {
     if (!AppState.currentUser || AppState.aiChatHistory.length === 0) return;
+    if (AppState.shepherdPrivate) return; // private questions are never saved
 
     const uid = AppState.currentUser.uid;
     if (!AppState.currentConversationId) {
@@ -1295,6 +1298,7 @@ async function refineConversationTitle(convId, messages) {
 
 function startNewConversation() {
     stopSpeaking();
+    AppState.shepherdPrivate = false;
     AppState.aiChatHistory = [];
     AppState.currentConversationId = null;
     renderAskPage();
@@ -1305,6 +1309,7 @@ function loadConversation(convId) {
     if (!conv) return;
 
     stopSpeaking();
+    AppState.shepherdPrivate = false;
     AppState.aiChatHistory = conv.messages || [];
     AppState.currentConversationId = conv.id;
     closeSheet();
@@ -3433,6 +3438,44 @@ function renderShepherdGreeting() {
             <h2 class="shepherd-greeting-title">${escapeHtml(g.title.replace('{name}', name))}</h2>
             <p class="shepherd-greeting-line">${escapeHtml(g.line)}</p>
         </div>
+        ${shepherdPrivateHTML()}
     `;
 }
+
+/* ---- Private questions (Phase 2) ----
+   For the hard things people won't ask out loud: doubt, anxiety, relationships,
+   purpose, temptation. A private conversation is never saved to history or used to
+   personalise anything, every answer points to Scripture, and "Talk to someone" is
+   always one tap away. */
+const SHEPHERD_PRIVATE_TOPICS = [
+    ['fa-cloud', 'Doubt', "I'm struggling with doubt about my faith."],
+    ['fa-wind', 'Anxiety', "I've been feeling anxious and overwhelmed lately."],
+    ['fa-heart', 'Relationships', "I need wisdom about a relationship."],
+    ['fa-compass', 'Purpose', "I don't know what God wants for my life."],
+    ['fa-shield-halved', 'Temptation', "I keep struggling with the same temptation."]
+];
+function shepherdPrivateHTML() {
+    if (AppState.shepherdPrivate) {
+        return `<div class="shepherd-private on">
+            <div class="shepherd-private-title"><i class="fas fa-lock"></i> Private question</div>
+            <p>This conversation isn't saved, and nothing from it is used anywhere else. Ask what's really on your heart.</p>
+            <div class="shepherd-private-topics">${SHEPHERD_PRIVATE_TOPICS.map(([icon, label, text]) => `<button class="shepherd-topic" onclick="askPrivateTopic('${text.replace(/'/g, "\\'")}')"><i class="fas ${icon}"></i> ${label}</button>`).join('')}</div>
+            <button class="btn btn-sm btn-outline" onclick="navigateTo('talk-to-someone')"><i class="fas fa-hand-holding-heart"></i> Talk to someone</button>
+        </div>`;
+    }
+    return `<button class="shepherd-private-start" onclick="startPrivateConversation()"><i class="fas fa-lock"></i> Ask a private question <span>Not saved</span></button>`;
+}
+window.startPrivateConversation = function () {
+    stopSpeaking();
+    AppState.shepherdPrivate = true;
+    AppState.aiChatHistory = [];
+    AppState.currentConversationId = null;
+    renderAskPage();
+};
+window.askPrivateTopic = function (text) {
+    const input = document.getElementById('chat-input');
+    if (input) { input.value = text; autoGrowTextarea(input); input.focus(); }
+};
+const SHEPHERD_PRIVATE_PROMPT = `This is a PRIVATE conversation: the person chose to ask something hard (doubt, anxiety, relationships, purpose, temptation, shame, grief). Be gentle, honest and unhurried. Never shame or lecture. Take the question seriously before answering it. Ground what you say in Scripture: quote or name at least one relevant passage in every answer. Do not pretend to be a counsellor, pastor or doctor; where it would help, encourage them to talk to a trusted believer, a pastor, or the GraceGuide "Talk to Someone" page. If there is any sign of danger to themselves or others, urge them to contact local emergency help right away.`;
+window.SHEPHERD_PRIVATE_PROMPT = SHEPHERD_PRIVATE_PROMPT;
 window.renderShepherdGreeting = renderShepherdGreeting;

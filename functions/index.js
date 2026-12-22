@@ -32,6 +32,7 @@ const functions = require('firebase-functions/v1');
 const admin = require('firebase-admin');
 
 admin.initializeApp();
+const prayer = require('./prayer');
 
 // Match your Realtime Database's region (see databaseURL in js/config.js).
 const REGION = 'europe-west1';
@@ -56,7 +57,8 @@ function channelForType(type) {
     case 'dm_message':
     case 'group_message': return 'messages';
     case 'space_amen':
-    case 'space_comment': return 'community';
+    case 'space_comment':
+    case 'prayer_prayed': return 'community';
     case 'connection_request':
     case 'connection_accepted':
     case 'streak_milestone': return 'connections';
@@ -386,6 +388,12 @@ exports.cleanUpDeletedAccount = functions
     } catch (e) {
       console.error('cleanUpDeletedAccount: could not list Space posts', uid, e);
     }
+    // Prayer Wall requests they wrote (including anonymous ones).
+    try {
+      Object.assign(gone, await prayer._prayerPathsFor(uid));
+    } catch (e) {
+      console.error('cleanUpDeletedAccount: could not list Prayer Wall requests', uid, e);
+    }
     await db.ref().update(gone);
     try {
       await admin.storage().bucket().file(`avatars/${uid}.jpg`).delete({ ignoreNotFound: true });
@@ -395,6 +403,9 @@ exports.cleanUpDeletedAccount = functions
     console.log('cleanUpDeletedAccount: removed the data of', uid);
     return null;
   });
+
+// Prayer Wall: "prayed for you" alerts, reports, and the daily clean-up.
+{ const p = Object.assign({}, prayer); delete p._prayerPathsFor; Object.assign(exports, p); }
 
 // Play & Learn: the game referee (XP, streaks and badges decided by the server).
 Object.assign(exports, require('./games'));

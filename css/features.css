@@ -2344,3 +2344,96 @@
 [data-theme="dark"] .daily-bread-step.done > i:first-child { color: var(--accent-muted-gold); }
 .daily-bread-step span { flex: 1; }
 .daily-bread-go { color: var(--text-slate); font-size: 12px; }
+/* ---- Prayer Wall (Phase 2) ---- */
+.prayer-intro h2 { font-family: var(--font-display); font-size: 24px; margin-bottom: 4px; }
+.prayer-intro h2 i { color: var(--accent-terracotta); font-size: 20px; margin-right: 4px; }
+.prayer-intro p { color: var(--text-slate); font-size: 14px; margin-bottom: 14px; }
+.prayer-compose { padding: 14px 16px; margin-bottom: 14px; }
+.prayer-compose textarea { width: 100%; border: 1px solid rgba(48,72,58,0.15); border-radius: 12px; padding: 10px 12px; font: inherit; font-size: 15px; resize: vertical; background: transparent; color: var(--text-charcoal); }
+[data-theme="dark"] .prayer-compose textarea { border-color: rgba(255,255,255,0.12); }
+.prayer-compose-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.prayer-anon { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-slate); }
+.prayer-hint { display: block; margin-top: 8px; font-size: 12px; color: var(--text-slate); }
+.prayer-signin { text-align: center; }
+.prayer-signin p { margin-bottom: 10px; color: var(--text-slate); }
+.prayer-tabs { display: flex; gap: 6px; margin-bottom: 12px; padding: 4px; border-radius: 999px; background: rgba(48,72,58,0.08); }
+.prayer-tab { flex: 1; border: none; background: none; padding: 8px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600; color: var(--text-slate); cursor: pointer; }
+.prayer-tab.on { background: var(--card-white); color: var(--primary-deep-olive); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+[data-theme="dark"] .prayer-tab.on { color: var(--accent-muted-gold); }
+.prayer-card { padding: 14px 16px; margin-bottom: 12px; }
+.prayer-card.answered { border-color: rgba(199,166,90,0.45); }
+.prayer-head { display: flex; align-items: center; gap: 10px; }
+.prayer-avatar { width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; background: var(--secondary-sage); color: #fff; font-weight: 700; cursor: pointer; }
+.prayer-avatar.anon { background: rgba(200,117,82,0.15); color: var(--accent-terracotta); cursor: default; }
+.prayer-who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.prayer-who strong { font-size: 14px; }
+.prayer-who small { font-size: 12px; color: var(--text-slate); }
+.prayer-you { font-size: 11px; font-weight: 600; color: var(--accent-terracotta); background: rgba(200,117,82,0.12); padding: 1px 7px; border-radius: 999px; margin-left: 4px; }
+.prayer-answered { font-size: 12px; font-weight: 700; color: var(--gold-dark); background: rgba(199,166,90,0.16); padding: 3px 9px; border-radius: 999px; }
+.prayer-text { margin: 10px 0 12px; font-size: 15px; line-height: 1.6; white-space: pre-wrap; word-wrap: break-word; }
+.prayer-hidden-note { font-size: 12px; color: var(--accent-terracotta); margin: -4px 0 10px; }
+.prayer-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.prayer-pray { border-radius: 12px; padding: 8px 14px; font-size: 14px; font-weight: 600; background: rgba(200,117,82,0.10); color: var(--terracotta-dark); border: 1px solid rgba(200,117,82,0.3); }
+.prayer-pray.done { background: var(--accent-terracotta); color: #fff; border-color: var(--accent-terracotta); }
+.prayer-pray:disabled { opacity: 0.7; cursor: default; }
+[data-theme="dark"] .prayer-pray:not(.done) { color: var(--terracotta-light); }
+.prayer-count { font-size: 13px; color: var(--text-slate); }
+.home-prayer { margin-bottom: 16px; }
+.home-prayer-head { display: flex; align-items: center; justify-content: space-between; margin: 0 2px 8px; }
+.home-prayer-head span { font-weight: 700; font-size: 16px; }
+.home-prayer-head i { color: var(--accent-terracotta); margin-right: 4px; }
+
+/* ---- Streaks with Brethren on Home (Phase 2) ---- */
+.brethren-streaks { margin: -4px 0 16px; }
+.brethren-streaks-title { font-size: 13px; font-weight: 700; color: var(--text-slate); margin: 0 2px 8px; }
+.brethren-streaks-title i { margin-right: 4px; }
+.brethren-streaks-row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+.card.brethren-streak { flex: 0 0 auto; min-width: 130px; padding: 10px 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; font: inherit; color: var(--text-charcoal); cursor: pointer; }
+.brethren-streak-count { font-size: 13px; font-weight: 700; color: var(--accent-terracotta); }
+.brethren-streak strong { font-size: 14px; }
+.brethren-streak small { font-size: 12px; color: var(--text-slate); }
+.brethren-streak.yours small { color: var(--accent-terracotta); font-weight: 600; }
+.brethren-streak.done small::before { content: '✓ '; }
+/* ---- Shepherd private questions (Phase 2) ---- */
+.shepherd-private-start { display: flex; align-items: center; gap: 8px; margin: 14px auto 0; padding: 9px 16px; border-radius: 999px; border: 1px solid rgba(48,72,58,0.18); background: var(--glass-card, var(--card-white)); font: inherit; font-size: 14px; font-weight: 600; color: var(--primary-deep-olive); cursor: pointer; }
+.shepherd-private-start span { font-size: 11px; font-weight: 600; color: var(--text-slate); background: rgba(48,72,58,0.08); padding: 2px 8px; border-radius: 999px; }
+[data-theme="dark"] .shepherd-private-start { color: var(--accent-muted-gold); border-color: rgba(255,255,255,0.12); }
+.shepherd-private.on { margin: 14px auto 0; max-width: 520px; padding: 14px 16px; border-radius: 16px; text-align: left; background: var(--glass-card, var(--card-white)); border: 1px solid rgba(48,72,58,0.14); }
+.shepherd-private-title { font-weight: 700; margin-bottom: 4px; color: var(--primary-deep-olive); }
+[data-theme="dark"] .shepherd-private-title { color: var(--accent-muted-gold); }
+.shepherd-private.on p { font-size: 13px; color: var(--text-slate); margin-bottom: 10px; }
+.shepherd-private-topics { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.shepherd-topic { border: 1px solid rgba(48,72,58,0.16); background: transparent; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; color: var(--text-charcoal); cursor: pointer; }
+.shepherd-topic i { color: var(--accent-terracotta); margin-right: 3px; }
+.shepherd-private-lock { color: var(--accent-terracotta); margin-right: 6px; font-size: 13px; }
+/* ---- Monthly group challenge (Phase 3) ---- */
+.challenge-card { padding: 16px 18px; cursor: pointer; }
+.challenge-kicker { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; font-weight: 700; color: var(--accent-terracotta); }
+.challenge-kicker span:last-child { color: var(--text-slate); letter-spacing: 0.3px; text-transform: none; font-weight: 600; font-size: 12px; }
+.challenge-title { font-family: var(--font-display); font-size: 21px; margin: 6px 0 2px; }
+.challenge-about { font-size: 13px; color: var(--text-slate); margin-bottom: 10px; }
+.challenge-bar { height: 10px; border-radius: 999px; background: rgba(48,72,58,0.10); overflow: hidden; margin-top: 6px; }
+.challenge-bar > div { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--primary-light), var(--accent-muted-gold)); transition: width 0.6s ease; }
+[data-theme="dark"] .challenge-bar { background: rgba(255,255,255,0.08); }
+.challenge-bar-label { font-size: 12.5px; color: var(--text-slate); margin-top: 6px; }
+.challenge-bar-label strong { color: var(--text-charcoal); }
+.challenge-mine { font-size: 13px; font-weight: 600; margin-top: 8px; }
+.challenge-actions { margin-top: 12px; }
+.challenge-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.challenge-day { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border-radius: 14px; border: 1px solid rgba(48,72,58,0.12); background: var(--glass-card, var(--card-white)); font: inherit; color: var(--text-charcoal); cursor: pointer; }
+.challenge-day-n { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px; background: rgba(48,72,58,0.08); }
+.challenge-day-ref { font-size: 12.5px; font-weight: 600; }
+.challenge-day small { font-size: 11px; color: var(--text-slate); }
+.challenge-day.done .challenge-day-n { background: var(--primary-light); color: #fff; }
+.challenge-day.today { border-color: var(--accent-terracotta); }
+.challenge-day.today .challenge-day-n { background: var(--accent-terracotta); color: #fff; }
+.challenge-day.missed small { color: var(--accent-terracotta); }
+.challenge-day.locked { opacity: 0.5; cursor: default; }
+.challenge-finish { text-align: center; padding: 8px 4px; }
+.challenge-finish-flag { font-size: 56px; line-height: 1; margin-bottom: 8px; }
+.challenge-finish h2 { font-family: var(--font-display); font-size: 26px; margin-bottom: 4px; }
+.challenge-finish-title { font-weight: 700; color: var(--accent-terracotta); margin-bottom: 8px; }
+.challenge-finish p.text-muted { font-size: 14px; margin-bottom: 16px; }
+.finisher-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; justify-content: center; }
+.finisher-chip { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: rgba(199,166,90,0.16); color: var(--gold-dark); border: 1px solid rgba(199,166,90,0.35); }
+[data-theme="dark"] .finisher-chip { color: var(--gold-light); }

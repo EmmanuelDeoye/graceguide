@@ -33,6 +33,8 @@ const APP_SHELL = [
   '/js/features.js',
   '/js/streaks.js',
   '/js/community.js',
+  '/js/belonging.js',
+  '/js/challenge.js',
   '/js/presence.js',
   '/js/messaging.js',
   '/js/quiz.js',

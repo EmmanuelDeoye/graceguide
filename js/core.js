@@ -1511,6 +1511,12 @@ function navigateTo(route, options = {}) {
         case 'view-profile':
             renderResult = renderViewProfilePage();
             break;
+        case 'challenge':
+            renderResult = typeof renderChallengePage === 'function' ? renderChallengePage() : renderHomePage();
+            break;
+        case 'prayer-wall':
+            renderResult = typeof renderPrayerWallPage === 'function' ? renderPrayerWallPage() : renderHomePage();
+            break;
         case 'quiz':
             renderResult = renderQuizPage();
             break;
@@ -1976,6 +1982,10 @@ async function renderHomePage() {
             <div data-streak-slot>${typeof dailyStreakChipHTML === 'function' ? dailyStreakChipHTML() : ''}</div>
             <!-- Daily Bread (1.9.6): Today's Word with Amen + Status, and today's three small steps -->
             <div id="home-daily-bread">${typeof dailyBreadHTML === 'function' ? dailyBreadHTML() : ''}</div>
+            <!-- Monthly group challenge (Phase 3): filled in once loaded, empty when none is running -->
+            ${typeof challengeHomeHTML === 'function' ? challengeHomeHTML() : ''}
+            <!-- Streaks with Brethren (Phase 2): filled in once loaded, empty when there are none -->
+            <div id="home-brethren-streaks"></div>
             <!-- Daily Devotional — shown here (top) while incomplete -->
             <div id="home-devotional-slot-top">
                 <div class="skeleton" style="height: 90px; border-radius: 16px; margin-bottom: 16px;"></div>
@@ -2009,6 +2019,9 @@ async function renderHomePage() {
                 </div>
                 <i class="fas fa-chevron-right" style="color: var(--text-slate);"></i>
             </div>
+
+            <!-- Prayer Wall (Phase 2): one request to pray for -->
+            ${typeof homePrayerHTML === 'function' ? homePrayerHTML() : ''}
 
             <!-- Reflection -->
             <div class="card mb-4">
@@ -2052,6 +2065,9 @@ async function renderHomePage() {
     loadHomeReflectionSection();
     loadHomeQuizSection();
     loadHomeDevotionalSection();
+    if (typeof loadChallenge === 'function') loadChallenge().then(() => { if (AppState.currentRoute === 'home') refreshChallengeHome(); });
+    if (typeof loadBrethrenStreaks === 'function') loadBrethrenStreaks();
+    if (typeof loadHomePrayer === 'function') loadHomePrayer();
     if (typeof loadAmenToday === 'function') loadAmenToday().then(() => { if (AppState.currentRoute === 'home') refreshDailyBread(); });
 }
 
@@ -3454,6 +3470,7 @@ async function markChapterRead(book, chapter) {
     if (badge && AppState.currentBook === book && AppState.currentChapter === chapter) badge.classList.remove('hidden');
     if (!wasRead) showToast(`${book} ${chapter} added to your reading history`, 'success');
     if (typeof recordFaithAction === 'function') recordFaithAction('read'); // reading a chapter keeps the streak going
+    if (typeof onChallengeChapterRead === 'function') onChallengeChapterRead(book, chapter); // and may tick off a challenge day
 
     try {
         await database.ref(`users/${AppState.currentUser.uid}/readingHistory`).set(AppState.readingHistory);

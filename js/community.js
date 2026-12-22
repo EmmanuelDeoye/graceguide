@@ -814,6 +814,7 @@ async function renderViewProfilePage() {
                 ${typeof userStatusHTML === 'function' ? userStatusHTML(userId, true) : ''}
                 <p style="color: var(--text-slate);">${escapeHtml(profile.bio || 'No bio yet')}</p>
                 ${typeof faithLineHTML === 'function' ? faithLineHTML(profile, userId) : ''}
+                ${typeof finisherChipsHTML === 'function' ? finisherChipsHTML(profile) : ''}
                 ${status === 'pending_received' ? `<p style="font-size: 12px; color: var(--text-slate); margin-top: 4px;">Sent you a connection request</p>` : ''}
             </div>
 
@@ -1563,6 +1564,7 @@ function renderProfilePage() {
 
             <!-- Spirit Life: the three daily streaks averaged into points and a title -->
             ${typeof faithCardHTML === 'function' ? faithCardHTML() : ''}
+            ${typeof finisherChipsHTML === 'function' ? finisherChipsHTML(AppState.userProfile) : ''}
 
             <!-- Your Journey (moved from Home — sits just before Recent Activity) -->
             <div class="card mb-3">
