@@ -3,34 +3,30 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
-  <meta name="theme-color" content="#2a1a0f">
+  <meta name="theme-color" content="#d9d3c7">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="GraceGuide Play">
-  <meta name="description" content="Bible word and board games in 3D: Word Tray, Word Lab, Scripture Tiles and Promised Land. Ranked matches with players near your level.">
-  <title>GraceGuide Play</title>
+  <meta name="apple-mobile-web-app-title" content="GracePlay">
+  <meta name="description" content="GracePlay: fast Bible games from GraceGuide. David's Sling, Red Sea Run, Tower of Babel, Jericho Trumpets, Scribe's Duel, Two by Two, Manna Fall and Gideon's Torches, with ranked matches.">
+  <title>GracePlay</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="classic/img/icons/icon-192.png">
   <link rel="apple-touch-icon" href="classic/img/icons/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/play.css?v=2.0.0">
-  <script type="importmap">
-  { "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-  } }
-  </script>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cinzel+Decorative:wght@700;900&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/play.css?v=3.0.0">
 </head>
 <body>
-  <canvas id="scene"></canvas>
+  <canvas id="stage"></canvas>
   <div id="ui">
-    <div id="screen" class="screen"></div>
+    <div id="screen"></div>
   </div>
-  <noscript>GraceGuide Play needs JavaScript.</noscript>
+  <div id="boot" class="boot"><div class="boot-seal">GP</div><div class="boot-name">GracePlay</div></div>
+  <noscript>GracePlay needs JavaScript.</noscript>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
-  <script type="module" src="js/app.js?v=2.0.0"></script>
+  <script type="module" src="js/app.js?v=3.0.0"></script>
 </body>
 </html>

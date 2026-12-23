@@ -1,0 +1,101 @@
+/* GracePlay Classics — the medieval marble-and-scrolls look laid over the classic games.
+   The textures (--tex-marble, --tex-nero, --tex-parchment …) are painted by /play/js/engine/art.js. */
+:root {
+  --primary-deep-olive: #244a3c;
+  --primary-dark: #17352a;
+  --primary-light: #3d6b58;
+  --secondary-sage: #7d6f5c;
+  --bg-warm-ivory: #e4ddd0;
+  --card-white: #f3efe6;
+  --accent-terracotta: #8f1c1c;
+  --accent-muted-gold: #c9a14a;
+  --gold-light: #e6c068;
+  --gold-dark: #a9782a;
+  --text-charcoal: #2b2118;
+  --text-slate: #5e4c3a;
+  --font-primary: 'IM Fell English', Georgia, serif;
+  --font-display: 'Cinzel', Georgia, serif;
+  --gp-gold: linear-gradient(160deg, #fff3c4 0%, #e6c068 22%, #a9782a 50%, #e8c770 72%, #7a5216 100%);
+  --shadow-md: 0 4px 0 #a39a8c, 0 8px 14px rgba(0,0,0,.22);
+  --shadow-lg: 0 6px 0 #a39a8c, 0 12px 20px rgba(0,0,0,.25);
+}
+body.gg-play-app, body.gg-play-app.dark-mode {
+  --bg-warm-ivory: #e4ddd0; --card-white: #f3efe6; --text-charcoal: #2b2118; --text-slate: #5e4c3a;
+  background: #d9d3c7 var(--tex-marble); background-size: 300px; color: #2b2118;
+}
+.gg-play-app .main-content, .gg-play-app .page-container { background: transparent; }
+
+/* Headings carved in Roman capitals */
+.gg-play-app h1, .gg-play-app h2, .gg-play-app h3, .gg-play-app .pl-title, .gg-play-app .pl-game-name, .gg-play-app .top-bar-title, .gg-play-app .splash-title {
+  font-family: 'Cinzel', Georgia, serif; letter-spacing: .03em;
+}
+.gg-play-app .pl-title { color: #4a3c2e; text-shadow: 0 1px 0 rgba(255,255,255,.8), 0 -1px 0 rgba(0,0,0,.2); }
+
+/* Top bar and bottom bar: dark marble with a gold inlay */
+.gg-play-app .top-bar, .gg-play-app .bottom-nav {
+  background: #1d1b1a var(--tex-nero) !important; background-size: 240px !important;
+  box-shadow: inset 0 0 0 1.5px rgba(230,192,104,.7), 0 4px 14px rgba(0,0,0,.35) !important; border: 0 !important;
+}
+.gg-play-app .top-bar .icon-btn, .gg-play-app .bottom-nav .nav-item { color: #e8d6a8 !important; }
+.gg-play-app .top-bar-title { background: var(--gp-gold); -webkit-background-clip: text; background-clip: text; color: transparent !important; font-weight: 900; }
+.gg-play-app .bottom-nav .nav-item.active { color: #ffe39a !important; }
+.gg-play-app .nav-center-circle { background: var(--gp-gold) !important; color: #3b2406 !important; box-shadow: 0 4px 0 #6b4510, 0 6px 12px rgba(0,0,0,.35) !important; }
+
+/* Drawer: a parchment scroll */
+.gg-play-app .side-drawer { background: #ecdcb6 var(--tex-parchment) !important; background-size: 300px !important; box-shadow: inset 0 0 40px rgba(120,80,30,.35), 6px 0 24px rgba(0,0,0,.35); }
+.gg-play-app .drawer-link { color: #3a2410 !important; font-family: 'Cinzel', serif; font-weight: 700; }
+.gg-play-app .drawer-link.active { background: rgba(143,28,28,.12) !important; color: #8f1c1c !important; }
+
+/* Cards become marble slabs with a gold inlay */
+.gg-play-app .pl-game, .gg-play-app .pl-daily, .gg-play-app .pl-level, .gg-play-app .pl-mode, .gg-play-app .pl-code-card, .gg-play-app .pl-stage, .gg-play-app .card, .gg-play-app .pl-player {
+  background: linear-gradient(160deg, rgba(255,255,255,.5), rgba(255,255,255,0) 45%, rgba(0,0,0,.06)), #ece8df var(--tex-marble) !important;
+  background-size: auto, 260px !important;
+  border: 1.5px solid rgba(169,120,42,.65) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 5px 0 #a39a8c, 0 10px 16px rgba(0,0,0,.22) !important;
+  color: #2b2118 !important;
+}
+.gg-play-app .pl-game-icon, .gg-play-app .pl-daily-icon, .gg-play-app .pl-mode-icon, .gg-play-app .pl-level-badge {
+  background: radial-gradient(circle at 35% 30%, #fff3c4, #a9782a 75%) !important; color: #3b2406 !important;
+  box-shadow: inset 0 -3px 6px rgba(0,0,0,.3), inset 0 2px 4px rgba(255,255,255,.6), 0 3px 6px rgba(0,0,0,.25) !important;
+}
+.gg-play-app .pl-game-tag, .gg-play-app .pl-level-sub { color: #7d6f5c !important; }
+.gg-play-app .pl-xpbar { background: rgba(60,40,20,.15) !important; }
+.gg-play-app .pl-xpbar-fill, .gg-play-app .pl-timer-fill { background: var(--gp-gold) !important; }
+
+/* Questions and verses on parchment */
+.gg-play-app .pl-question, .gg-play-app .pl-quote, .gg-play-app .pl-learn, .gg-play-app .pl-clue, .gg-play-app .pl-prompt {
+  background: #ecdcb6 var(--tex-parchment) !important; background-size: 300px !important;
+  box-shadow: inset 0 0 26px rgba(120,80,30,.35), 0 4px 10px rgba(0,0,0,.2) !important; border: 0 !important; color: #2a1608 !important;
+}
+.gg-play-app .pl-option {
+  background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0) 50%, rgba(0,0,0,.08)), #e9e4da var(--tex-marble) !important;
+  background-size: auto, 220px !important; border: 0 !important; color: #2b2118 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), inset 0 0 0 1px rgba(120,100,70,.25), 0 4px 0 #9b9285, 0 7px 12px rgba(0,0,0,.2) !important;
+}
+.gg-play-app .pl-option-right { background: #244a3c var(--tex-verde) !important; background-size: 220px !important; color: #f3efe2 !important; }
+.gg-play-app .pl-option-wrong { background: #802e28 var(--tex-rosso) !important; background-size: 220px !important; color: #fff3e6 !important; }
+.gg-play-app .pl-option-key { background: var(--gp-gold) !important; color: #3b2406 !important; }
+
+/* Buttons */
+.gg-play-app .btn-primary, .gg-play-app .pl-start {
+  background: linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,0) 45%, rgba(0,0,0,.12)), var(--gp-gold) !important;
+  color: #3b2406 !important; border: 0 !important; font-family: 'Cinzel', serif; font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 4px 0 #6b4510, 0 7px 14px rgba(0,0,0,.3) !important;
+}
+.gg-play-app .btn-outline, .gg-play-app .btn-secondary, .gg-play-app .pl-leave {
+  background: #e9e4da var(--tex-marble) !important; background-size: 220px !important; color: #3a2e22 !important; border: 0 !important;
+  font-family: 'Cinzel', serif; font-weight: 700; box-shadow: inset 0 1px 0 #fff, 0 4px 0 #9b9285 !important;
+}
+
+/* Splash */
+.gg-play-app .splash-screen { background: #d9d3c7 var(--tex-marble) !important; background-size: 300px !important; }
+.gg-play-app .splash-title { color: #6b5d4d !important; text-shadow: 0 1px 0 rgba(255,255,255,.9), 0 -1px 0 rgba(0,0,0,.25); }
+.gg-play-app .splash-subtitle { color: #5e4c3a !important; font-family: 'IM Fell English', serif; font-style: italic; }
+.gg-play-app .loader-bar { background: var(--gp-gold) !important; }
+
+/* Sheets and modals: scrolls */
+.gg-play-app .modal-content, .gg-play-app .sheet-content, .gg-play-app .bottom-sheet {
+  background: #ecdcb6 var(--tex-parchment) !important; background-size: 300px !important; color: #2a1608 !important;
+  box-shadow: inset 0 0 40px rgba(120,80,30,.35), 0 -10px 30px rgba(0,0,0,.35) !important;
+}
+.gg-play-app .toast { background: rgba(20,16,12,.92) !important; color: #f3e2b4 !important; font-family: 'Cinzel', serif; box-shadow: inset 0 0 0 1px rgba(230,192,104,.6) !important; }

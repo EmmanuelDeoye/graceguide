@@ -17,10 +17,12 @@ export function toast(text, ms = 1800) {
 }
 
 /** A bottom sheet (or centred card with center: true). Returns { el, close }. */
-export function sheet(innerHtml, { center = false, parchment = false, onClose } = {}) {
-  const ov = h(`<div class="overlay ${center ? 'center' : ''}"><div class="sheet panel ${parchment ? 'parchment' : ''}">${innerHtml}</div></div>`);
-  const close = () => { ov.remove(); onClose && onClose(); };
-  ov.addEventListener('pointerdown', e => { if (e.target === ov) close(); });
+export function sheet(innerHtml, { center = false, bare = false, onClose, sticky = false } = {}) {
+  const ov = h(`<div class="overlay ${center ? 'center' : ''}"><div class="${bare ? 'sheet bare' : 'sheet panel'}">${innerHtml}</div></div>`);
+  let closed = false;
+  // close(true) closes without running onClose (used when the sheet's own button already acted).
+  const close = silent => { if (closed) return; closed = true; ov.remove(); if (!silent && onClose) onClose(); };
+  if (!sticky) ov.addEventListener('pointerdown', e => { if (e.target === ov) close(); });
   document.body.appendChild(ov);
   return { el: ov.firstElementChild, close };
 }

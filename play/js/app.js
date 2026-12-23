@@ -1,102 +1,155 @@
-// GraceGuide Play: the lobby, settings, sign-in and the router that starts each game on the 3D table.
-import { Table, QUALITY, savedQualityChoice, resolveQuality } from './engine/scene.js';
+// GracePlay: the marble hall (lobby), settings, sign-in and the router that starts each game.
+import { Stage, QUALITY, savedQualityChoice, resolveQuality } from './engine/stage.js';
+import { paintTextures } from './engine/art.js';
 import { soundOn, setSound, sfx } from './engine/sound.js';
 import { onUser, user, displayName, signInWithGoogle, signInWithEmail, signOut } from './net/firebase.js';
-import { $, h, esc, toast, sheet } from './ui.js';
+import { $, h, esc, toast, sheet, todayKey, seeded } from './ui.js';
 
-export const VERSION = '2.0.0';
+export const VERSION = '3.0.0';
 
-const table = new Table($('#scene'));
-const uiRoot = $('#ui');
+const stage = new Stage($('#stage'));
+paintTextures(stage.qualityName);
 const screenHost = $('#screen');
+export const ui = { toast, sheet, mount(el) { screenHost.replaceChildren(el); } };
 
-export const ui = {
-  toast,
-  mount(el) { screenHost.replaceChildren(el); },
+// ---------- the games ----------
+export const GAMES = {
+  sling:   { name: "David's Sling", tag: 'Aim · fling · topple', icon: '🪨', blurb: 'Fling stones at the Philistine forts. Every bronze helmet you bring down uncovers the verse.', load: () => import('./games/sling.js') },
+  runner:  { name: 'Red Sea Run', tag: 'Dash · dodge · spell', icon: '🌊', blurb: 'Race between the walls of water. Leap rocks, dodge chariots and catch letters to spell the words.', load: () => import('./games/runner.js') },
+  babel:   { name: 'Tower of Babel', tag: 'Time · stack · climb', icon: '🏛️', blurb: 'Drop the swinging stones and stack them true. Each stone bears God\'s name in another tongue.', load: () => import('./games/babel.js') },
+  jericho: { name: 'Jericho Trumpets', tag: 'Rhythm · seven laps', icon: '📯', blurb: 'Blow the ram\'s horns in time with the drum. Keep the rhythm for seven laps and the walls fall.', load: () => import('./games/jericho.js') },
+  scribe:  { name: "Scribe's Duel", tag: 'Verses · race · 1v1', icon: '🪶', blurb: 'Tap the scattered words in order and the quill writes the verse. Five verses, head to head.', load: () => import('./games/scribe.js') },
+  pairs:   { name: 'Two by Two', tag: 'Match · combo · flood', icon: '🦁', blurb: 'Tap matching animals to send them into the ark before the flood rises over the herd.', load: () => import('./games/pairs.js') },
+  manna:   { name: 'Manna Fall', tag: 'Catch · in order', icon: '🧺', blurb: 'Words fall like manna at dawn. Catch the next word of the verse; a wrong word costs a heart.', load: () => import('./games/manna.js') },
+  torches: { name: "Gideon's Torches", tag: 'Watch · remember', icon: '🔥', blurb: 'Jars break to show their torches. Repeat the pattern as it grows longer and faster.', load: () => import('./games/torches.js') },
 };
+const IDS = Object.keys(GAMES);
+const dailyGame = () => IDS[Math.floor(seeded('daily-' + todayKey())() * IDS.length)];
 
-// ---------- games ----------
-// Each game module exports start(ctx) → { cleanup }. Loaded on demand so the lobby opens fast.
-const GAMES = {
-  tray:  { name: 'Word Tray', cls: 'tray', art: '🪵', blurb: 'Seven ivory tiles, ninety seconds. Spell every Bible word you can.', load: () => import('./games/wordtray.js') },
-  lab:   { name: 'Word Lab', cls: 'lab', art: '⚗️', blurb: 'Bubble the flasks to unscramble words, then rebuild the verse.', load: () => import('./games/wordlab.js') },
-  tiles: { name: 'Scripture Tiles', cls: 'tiles', art: '🔤', blurb: 'Lay tiles on the board to cross Bible words. Head to head.', load: () => import('./games/tiles.js') },
-  land:  { name: 'Promised Land', cls: 'land', art: '🎲', blurb: 'Journey through the Bible lands, claim cities and build them up.', load: () => import('./games/land.js') },
-};
 let running = null;
-
 async function startGame(id, opts = {}) {
   const g = GAMES[id];
   if (!g) return go('');
   stopGame();
   let mod;
-  try { mod = await g.load(); } catch (e) { console.error(e); toast('That game is still being built.'); return go(''); }
+  try { mod = await g.load(); } catch (e) { console.error(e); toast('Could not load that game. Check your connection.'); return go(''); }
+  document.body.classList.add('in-game');
   const ctx = {
-    table, ui, mode: opts.mode || 'practice', seed: opts.seed, match: opts.match,
+    stage, ui, mode: opts.mode || 'practice', seed: opts.seed, match: opts.match,
     onExit: () => { if (opts.match) opts.match.leave(); go(''); },
-    restart: () => startGame(id, { mode: opts.mode }),
+    restart: mode => { go(`${id}/${mode || 'practice'}/${Date.now().toString(36)}`); },
   };
   running = mod.start(ctx);
 }
-function stopGame() { if (running) { running.cleanup(); running = null; } }
+function stopGame() { if (running) { running.cleanup(); running = null; } document.body.classList.remove('in-game'); }
 
 // ---------- router ----------
 function go(path) { if (location.hash !== '#/' + path) location.hash = '#/' + path; else route(); }
 function route() {
-  document.querySelectorAll('.overlay').forEach(o => o.remove()); // a result card never outlives its game
-  const [first, second, third] = location.hash.replace(/^#\/?/, '').split('/');
-  if (GAMES[first]) return startGame(first, { mode: second || 'practice', seed: third });
-  if (first === 'ranked' && GAMES[second]) return import('./net/match.js').then(m => m.findMatch(second, { table, ui, startGame, go })).catch(e => { console.error(e); toast('Ranked play is not available right now.'); go(''); });
+  document.querySelectorAll('.overlay').forEach(o => o.remove()); // a card never outlives its screen
+  const [first, second] = location.hash.replace(/^#\/?/, '').split('/');
+  if (GAMES[first]) return startGame(first, { mode: second === 'daily' ? 'daily' : 'practice' });
+  if (first === 'ranked' && GAMES[second]) {
+    return import('./net/match.js').then(m => m.findMatch(second, { stage, ui, startGame, go, games: GAMES })).catch(e => { console.error(e); toast('Ranked play is not available right now.'); go(''); });
+  }
   stopGame();
   lobby();
 }
 window.addEventListener('hashchange', route);
 
-// ---------- lobby ----------
+// ---------- the marble hall ----------
+let thumbsReady = null;
 function lobby() {
-  table.clear();
-  table.frame([0, 9.5, 8.5], [0, 0, 0.6], 1200);
-  showcase();
   const signedIn = !!user();
-  const el = h(`<div class="screen"><div class="scroll">
-    <div class="lobby-hero"><h1 class="gold-text serif">Choose your game</h1><p>Every word, every city, every verse leads back to Scripture.</p></div>
-    <div class="panel ranked-card" data-act="ranked">
-      <div class="league-medal" data-medal>🏆</div>
-      <div class="meta"><b data-league>Ranked season</b><span data-rating>${signedIn ? 'Play ranked to earn your league' : 'Sign in to play ranked'}</span></div>
-      <button class="gbtn gold small" data-act="ranked">Play ranked</button>
-    </div>
-    <div class="shelf">
-      ${Object.entries(GAMES).map(([id, g]) => `<div class="box ${g.cls}" data-game="${id}">
-        <div class="art">${g.art}</div><h3>${esc(g.name)}</h3><p>${esc(g.blurb)}</p></div>`).join('')}
-    </div>
-    <div class="section-title gold-text">Classics</div>
-    <div class="shelf">
-      <a class="box classic" href="/play/classic/" style="text-decoration:none;color:inherit"><div class="art">📖</div><h3>Classic games</h3><p>Emoji, Wordle, Who Am I?, Bible or Not? and Bible Battle, with your XP and badges.</p></a>
-    </div>
+  const today = dailyGame();
+  const el = h(`<div class="screen hall"><div class="hall-scroll">
+    <section class="hero">
+      <div class="scroll-banner"><div class="roll l"></div><div class="banner-body">
+        <div class="eyebrow">Today's challenge</div>
+        <div class="banner-title">${esc(GAMES[today].name)}</div>
+        <p>${esc(GAMES[today].blurb)}</p>
+        <button class="mbtn gold" data-daily="${today}">${dailyDoneText(today)}</button>
+      </div><div class="roll r"></div></div>
+    </section>
+    <section class="slab ranked" data-act="ranked">
+      <div class="medal" data-medal>🏆</div>
+      <div class="meta"><b data-league>Ranked season</b><span data-rating>${signedIn ? 'Win matches to climb from Bronze to Glory' : 'Sign in to play ranked matches'}</span></div>
+      <button class="mbtn verde small" data-act="ranked">Ranked</button>
+    </section>
+    <h2 class="carved">The Games</h2>
+    <section class="arches">
+      ${IDS.map(id => `<button class="arch" data-game="${id}">
+        <div class="arch-window"><div class="arch-art" data-thumb="${id}"><span>${GAMES[id].icon}</span></div></div>
+        <div class="arch-name">${esc(GAMES[id].name)}</div>
+        <div class="arch-tag">${esc(GAMES[id].tag)}</div>
+        <div class="arch-best" data-best="${id}"></div>
+      </button>`).join('')}
+    </section>
+    <h2 class="carved">The Archive</h2>
+    <a class="slab classic" href="/play/classic/">
+      <div class="medal small">📜</div>
+      <div class="meta"><b>Classic games</b><span>Emoji, Wordle, Who Am I?, Bible or Not? and Bible Battle, with your XP and badges.</span></div>
+    </a>
+    <p class="footnote"><a href="/">Open GraceGuide</a> · GracePlay ${VERSION}</p>
   </div></div>`);
   ui.mount(el);
+  el.querySelectorAll('[data-best]').forEach(b => { const v = Number(localStorage.getItem('graceplay.best.' + b.dataset.best) || 0); if (v) b.textContent = `Best ${v}`; });
   el.addEventListener('click', e => {
+    const d = e.target.closest('[data-daily]');
+    if (d) { sfx.click(); return go(`${d.dataset.daily}/daily`); }
     const gameEl = e.target.closest('[data-game]');
     if (gameEl) { sfx.click(); return chooseMode(gameEl.dataset.game); }
     if (e.target.closest('[data-act="ranked"]')) { sfx.click(); return chooseRanked(); }
   });
   import('./net/ratings.js').then(m => m.fillRankedCard(el)).catch(() => {});
-  // Real 3D box art (not on Low graphics, to spare older phones).
-  if (table.qualityName !== 'low') import('./engine/thumbs.js').then(m => m.boxArt()).then(art => {
-    el.querySelectorAll('[data-game]').forEach(b => { const src = art[b.dataset.game]; if (src) b.querySelector('.art').innerHTML = `<img src="${src}" alt="" style="width:100%;height:100%;object-fit:contain">`; });
-  }).catch(() => {});
+  paintThumbs(el);
+}
+function dailyDoneText(id) { const v = localStorage.getItem(`graceplay.daily.${id}.${todayKey()}`); return v ? `Done today: ${v} · Play again` : 'Play today\'s challenge'; }
+
+// Paint a still of each game for its arch (from the game's own drawing code).
+async function paintThumbs(el) {
+  thumbsReady = thumbsReady || makeThumbs();
+  const thumbs = await thumbsReady;
+  // The lobby may have been redrawn meanwhile (sign-in): fill whichever hall is showing now.
+  const hall = document.querySelector('.hall') || el;
+  hall.querySelectorAll('[data-thumb]').forEach(a => { const src = thumbs[a.dataset.thumb]; if (src) a.innerHTML = `<img src="${src}" alt="">`; });
+}
+async function makeThumbs() {
+  const thumbs = {};
+  const { FX } = await import('./engine/fx.js');
+  const { audioNow } = await import('./engine/sound.js');
+  for (const id of IDS) {
+    try {
+      const mod = await GAMES[id].load();
+      // Each game may ask for a wider scene and a crop of it (v), and set up a lively moment (thumb).
+      const v = mod.def.thumbView || { W: 300, H: 380, x: 0, y: 70, w: 300, h: 310 };
+      const c = document.createElement('canvas'); c.width = v.W; c.height = v.H;
+      const ctx = c.getContext('2d');
+      const fake = { W: v.W, H: v.H, q: { label: '', dpr: 1, particles: 0.6, glow: false, ambient: false } };
+      const g = { W: v.W, H: v.H, t: 2.4, score: 0, lives: 3, running: true, ended: false, thumb: true, rnd: seeded('thumb-' + id), stage: { ctx, q: fake.q, W: v.W, H: v.H }, fx: new FX(fake), sfx: new Proxy({}, { get: () => () => {} }), buzz() {}, info() {}, add() {}, hit() {}, over() {}, get q() { return fake.q; } };
+      mod.def.init(g);
+      g.t0 = audioNow() - 12;
+      mod.def.thumb && mod.def.thumb(g);
+      mod.def.draw(g, ctx);
+      const out = document.createElement('canvas'); out.width = 300; out.height = 310;
+      out.getContext('2d').drawImage(c, v.x, v.y, v.w, v.h, 0, 0, 300, 310);
+      thumbs[id] = out.toDataURL('image/jpeg', 0.84);
+    } catch (e) { console.warn('thumb', id, e); }
+  }
+  return thumbs;
 }
 
 function chooseMode(id) {
   const g = GAMES[id];
-  const s = sheet(`<h2 class="gold-text">${esc(g.name)}</h2><p class="muted">${esc(g.blurb)}</p>
-    <div class="row"><button class="gbtn ivory grow" data-m="practice">Practice</button><button class="gbtn sapphire grow" data-m="daily">Daily</button></div>
-    <button class="gbtn gold block" data-m="ranked">Ranked match</button>
-    <p class="muted" style="margin-top:10px">Ranked: you're matched with a player near your level. Win to climb from Bronze to Glory.</p>`);
+  const s = sheet(`<div class="sheet-title">${esc(g.name)}</div><p class="muted">${esc(g.blurb)}</p>
+    <div class="row"><button class="mbtn grow" data-m="practice">Practice</button><button class="mbtn grow" data-m="daily">Daily</button></div>
+    <button class="mbtn gold block" data-m="ranked">Ranked match</button>
+    <p class="muted small">Ranked: you're matched with a player near your level and you both play the same game at the same time. Win to climb from Bronze to Glory.</p>`);
   s.el.addEventListener('click', e => {
     const m = e.target.closest('[data-m]')?.dataset.m;
     if (!m) return;
     s.close();
+    sfx.click();
     if (m === 'ranked') { if (!user()) return signInSheet('Sign in to play ranked.'); return go(`ranked/${id}`); }
     go(`${id}/${m}`);
   });
@@ -104,45 +157,24 @@ function chooseMode(id) {
 
 function chooseRanked() {
   if (!user()) return signInSheet('Sign in to play ranked.');
-  const s = sheet(`<h2 class="gold-text">Ranked match</h2><p class="muted">Pick a game. We'll find you an opponent near your level in seconds.</p>
-    <div class="shelf">${Object.entries(GAMES).map(([id, g]) => `<div class="box ${g.cls}" data-game="${id}" style="min-height:120px"><div class="art" style="height:48px;font-size:32px">${g.art}</div><h3>${esc(g.name)}</h3></div>`).join('')}</div>`);
+  const s = sheet(`<div class="sheet-title">Ranked match</div><p class="muted">Pick a game. We'll find an opponent near your level in seconds.</p>
+    <div class="pick">${IDS.map(id => `<button class="mbtn" data-game="${id}"><span>${GAMES[id].icon}</span> ${esc(GAMES[id].name)}</button>`).join('')}</div>`);
   s.el.addEventListener('click', e => { const id = e.target.closest('[data-game]')?.dataset.game; if (id) { s.close(); go(`ranked/${id}`); } });
-}
-
-// A few tiles and a die resting on the table behind the lobby.
-let showcaseOn = false;
-async function showcase() {
-  if (showcaseOn) return;
-  showcaseOn = true;
-  const { makeTile, makeDie } = await import('./engine/pieces.js');
-  showcaseOn = false;
-  if (running) return;
-  const physical = table.q.physical;
-  [['G', -2.6, 0.4, 0.3], ['R', -1.5, 0.9, -0.2], ['A', -0.4, 0.5, 0.15], ['C', 0.7, 1.0, -0.1], ['E', 1.8, 0.6, 0.25]].forEach(([L, x, z, r], i) => {
-    const t = makeTile(L, { physical });
-    t.position.set(x, 4 + i, z); t.rotation.y = r;
-    table.add(t);
-    table.moveTo(t, [x, 0.15, z], 700 + i * 120);
-  });
-  const die = makeDie({ physical });
-  die.position.set(3.4, 0.4, 1.4); die.rotation.set(0.3, 0.6, 0);
-  table.add(die);
-  table.updaters.add((dt, t) => { die.rotation.y += dt * 0.4; });
 }
 
 // ---------- top bar ----------
 function topbar() {
-  const bar = h(`<div class="topbar">
-    <div class="brand"><span class="gold-text">GraceGuide</span><small class="gold-text">PLAY</small></div>
-    <button class="player-chip" data-act="me"><div class="avatar" data-av>?</div><div class="who"><b data-name>Guest</b><span data-sub>Tap to sign in</span></div></button>
-    <button class="gbtn round ivory" data-act="settings" aria-label="Settings">⚙</button>
-  </div>`);
+  const bar = h(`<header class="topbar">
+    <div class="plaque"><span class="logo">GracePlay</span></div>
+    <button class="seal-chip" data-act="me"><div class="seal" data-av>?</div><div class="who"><b data-name>Guest</b><span data-sub>Tap to sign in</span></div></button>
+    <button class="mbtn round" data-act="settings" aria-label="Settings">⚙</button>
+  </header>`);
   bar.addEventListener('click', e => {
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'settings') settingsSheet();
     if (act === 'me') user() ? accountSheet() : signInSheet();
   });
-  uiRoot.prepend(bar);
+  $('#ui').prepend(bar);
   onUser(u => {
     const name = displayName();
     bar.querySelector('[data-name]').textContent = name;
@@ -156,31 +188,31 @@ function topbar() {
 // ---------- sheets ----------
 function settingsSheet() {
   const choice = savedQualityChoice();
-  const s = sheet(`<h2 class="gold-text">Settings</h2>
-    <div class="muted" style="margin-bottom:8px">Graphics <span data-now>(now: ${QUALITY[resolveQuality(choice)].label})</span></div>
+  const s = sheet(`<div class="sheet-title">Settings</div>
+    <div class="label">Graphics <span data-now>(now: ${QUALITY[resolveQuality(choice)].label})</span></div>
     <div class="seg" data-seg="q">${['auto', 'low', 'medium', 'high'].map(v => `<button data-v="${v}" class="${v === choice ? 'on' : ''}">${v === 'auto' ? 'Auto' : QUALITY[v].label}</button>`).join('')}</div>
-    <p class="muted">Low turns off shadows, reflections and glow for older phones and saves battery. Auto picks for your device and steps down if it slows.</p>
-    <div class="muted" style="margin:16px 0 8px">Sound and vibration</div>
+    <p class="muted small">Low draws fewer pixels and effects for older phones and saves battery. Auto picks for your device and steps down by itself if a game slows.</p>
+    <div class="label">Sound and vibration</div>
     <div class="seg" data-seg="s"><button data-v="on" class="${soundOn() ? 'on' : ''}">On</button><button data-v="off" class="${soundOn() ? '' : 'on'}">Off</button></div>
-    <div class="row" style="margin-top:18px"><a class="gbtn ivory grow" href="/" style="text-align:center;text-decoration:none">Open GraceGuide</a></div>
-    <p class="muted center">GraceGuide Play ${VERSION}</p>`);
+    <div class="row" style="margin-top:18px"><a class="mbtn grow" href="/">Open GraceGuide</a></div>
+    <p class="muted center small">GracePlay ${VERSION} · from GraceGuide</p>`);
   s.el.addEventListener('click', e => {
     const b = e.target.closest('[data-v]'); if (!b) return;
     const seg = b.parentElement;
     seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
-    if (seg.dataset.seg === 'q') { table.setQuality(b.dataset.v); s.el.querySelector('[data-now]').textContent = `(now: ${QUALITY[table.qualityName].label})`; }
+    if (seg.dataset.seg === 'q') { stage.setQuality(b.dataset.v); s.el.querySelector('[data-now]').textContent = `(now: ${QUALITY[stage.qualityName].label})`; }
     else { setSound(b.dataset.v === 'on'); sfx.click(); }
   });
 }
 
 export function signInSheet(reason = 'Sign in with your GraceGuide account.') {
-  const s = sheet(`<h2 class="gold-text">Sign in</h2><p class="muted">${esc(reason)} Your XP, badges and Brethren are the same as in GraceGuide.</p>
-    <button class="gbtn ivory block" data-a="google">Continue with Google</button>
+  const s = sheet(`<div class="sheet-title">Sign in</div><p class="muted">${esc(reason)} It's the same account as GraceGuide.</p>
+    <button class="mbtn block" data-a="google">Continue with Google</button>
     <div class="muted center" style="margin:12px 0">or</div>
     <input class="field" type="email" placeholder="Email" autocomplete="email" data-email>
     <input class="field" type="password" placeholder="Password" autocomplete="current-password" data-pass>
-    <button class="gbtn gold block" data-a="email">Sign in</button>
-    <p class="muted center">New here? <a href="/" style="color:var(--gold)">Create your account in GraceGuide</a>.</p>`);
+    <button class="mbtn gold block" data-a="email">Sign in</button>
+    <p class="muted center small">New here? <a href="/">Create your account in GraceGuide</a>.</p>`);
   s.el.addEventListener('click', async e => {
     const a = e.target.closest('[data-a]')?.dataset.a;
     try {
@@ -191,14 +223,16 @@ export function signInSheet(reason = 'Sign in with your GraceGuide account.') {
 }
 
 function accountSheet() {
-  const s = sheet(`<h2 class="gold-text">${esc(displayName())}</h2><div data-stats class="muted">Loading your rating…</div>
-    <div class="row"><button class="gbtn ivory grow" data-a="out">Sign out</button></div>`);
+  const s = sheet(`<div class="sheet-title">${esc(displayName())}</div><div data-stats class="muted">Loading your rating…</div>
+    <div class="row" style="margin-top:14px"><button class="mbtn grow" data-a="out">Sign out</button></div>`);
   import('./net/ratings.js').then(m => m.statsHtml().then(html => { s.el.querySelector('[data-stats]').innerHTML = html; })).catch(() => { s.el.querySelector('[data-stats]').textContent = ''; });
   s.el.addEventListener('click', async e => { if (e.target.closest('[data-a="out"]')) { await signOut(); s.close(); toast('Signed out'); } });
 }
 
 // ---------- start ----------
-if (new URLSearchParams(location.search).has('debug')) window.__ggplay = { table, ui, startGame, go };
+if (new URLSearchParams(location.search).has('debug')) window.__graceplay = { stage, ui, startGame, go, GAMES };
 topbar();
 route();
+setTimeout(() => $('#boot')?.classList.add('gone'), 250);
+setTimeout(() => $('#boot')?.remove(), 1200);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/play/sw.js', { scope: '/play/' }).catch(() => {});
