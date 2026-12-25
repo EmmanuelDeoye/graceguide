@@ -41,7 +41,7 @@
     gap: var(--spacing-sm);
     font-weight: 700;
     font-size: var(--text-base);
-    color: var(--primary-deep-olive);
+    color: var(--olive-text);
     flex: 1;
     min-width: 0;
 }
@@ -88,7 +88,7 @@
 .chat-message.user {
     align-self: flex-end;
     background: var(--primary-deep-olive);
-    color: var(--bg-warm-ivory);
+    color: var(--on-olive);
     border-bottom-right-radius: var(--radius-sm);
 }
 
@@ -121,7 +121,7 @@
     font-size: var(--text-base);
     font-weight: 700;
     margin: var(--spacing-sm) 0 var(--spacing-xs) 0;
-    color: var(--primary-deep-olive);
+    color: var(--olive-text);
 }
 
 .chat-message-body .ai-list {
@@ -160,7 +160,7 @@
     font-family: var(--font-primary);
     font-size: var(--text-sm);
     font-weight: 600;
-    color: var(--primary-deep-olive);
+    color: var(--olive-text);
     transition: all var(--transition-fast);
 }
 
@@ -185,7 +185,7 @@
     height: 24px;
     border-radius: var(--radius-full);
     background: var(--primary-deep-olive);
-    color: var(--bg-warm-ivory);
+    color: var(--on-olive);
     font-size: 11px;
     flex-shrink: 0;
 }
@@ -210,6 +210,8 @@
     color: #2e7d32;
 }
 
+[data-theme="dark"] .ai-action-widget.done { color: #81c784; }
+
 .ai-action-widget.done .ai-action-icon {
     background: #4caf50;
 }
@@ -222,7 +224,7 @@
     margin-top: var(--spacing-sm);
     background: none;
     border: 1px solid rgba(48,72,58,0.25);
-    color: var(--primary-deep-olive);
+    color: var(--olive-text);
     border-radius: var(--radius-full);
     padding: 4px 12px;
     font-size: var(--text-xs);
@@ -252,7 +254,7 @@
 
 /* Bible references linkified inside Shepherd's replies */
 .bible-ref-link {
-    color: var(--primary-deep-olive);
+    color: var(--olive-text);
     font-weight: 600;
     text-decoration: underline;
     text-decoration-color: rgba(48,72,58,0.35);
@@ -261,7 +263,7 @@
 }
 
 .chat-message.ai .bible-ref-link {
-    color: var(--primary-deep-olive);
+    color: var(--olive-text);
 }
 
 .chat-message.user .bible-ref-link {
@@ -287,7 +289,7 @@
 }
 
 .chat-message-toolbar .icon-btn:hover {
-    color: var(--primary-deep-olive);
+    color: var(--olive-text);
     background: rgba(48,72,58,0.08);
 }
 
@@ -324,7 +326,7 @@
 
 .voice-selected-check {
     display: none;
-    color: var(--primary-deep-olive);
+    color: var(--olive-text);
     margin-left: 4px;
 }
 
@@ -771,7 +773,7 @@
     border: none;
     border-radius: var(--radius-full);
     background: rgba(48,72,58,0.08);
-    color: var(--primary-deep-olive);
+    color: var(--olive-text);
     cursor: pointer;
     font-size: 14px;
     transition: background var(--transition-fast);
@@ -824,7 +826,7 @@
 .stat-value {
     font-size: var(--text-2xl);
     font-weight: 800;
-    color: var(--primary-deep-olive);
+    color: var(--olive-text);
 }
 
 .stat-label {
@@ -1128,7 +1130,7 @@
     font-size: 44px;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
-    color: var(--primary-deep-olive);
+    color: var(--olive-text);
     letter-spacing: 0.02em;
 }
 
@@ -1189,7 +1191,7 @@
     font-size: 20px;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
-    color: var(--primary-deep-olive);
+    color: var(--olive-text);
     background: rgba(48,72,58,0.1);
     padding: 4px 14px;
     border-radius: var(--radius-full);
@@ -1244,7 +1246,7 @@
 .quiz-result-score {
     font-size: 48px;
     font-weight: 800;
-    color: var(--primary-deep-olive);
+    color: var(--olive-text);
 }
 
 .quiz-result-score span {
@@ -1335,7 +1337,7 @@
 }
 
 .quiz-review-correct .quiz-review-question i {
-    color: var(--primary-deep-olive);
+    color: var(--olive-text);
 }
 
 .quiz-review-incorrect .quiz-review-question i {
@@ -1350,7 +1352,7 @@
 }
 
 .quiz-review-correct-text {
-    color: var(--primary-deep-olive);
+    color: var(--olive-text);
     font-weight: 600;
 }
 
@@ -1367,7 +1369,7 @@
     gap: 8px;
     font-size: 12px;
     font-weight: 600;
-    color: var(--primary-deep-olive);
+    color: var(--olive-text);
     background: rgba(48,72,58,0.08);
     padding: 8px 12px;
     border-radius: var(--radius-md);
@@ -1426,7 +1428,7 @@
 
 .profile-quiz-history-score {
     font-weight: 700;
-    color: var(--primary-deep-olive);
+    color: var(--olive-text);
 }
 
 /* ============================================
@@ -1601,7 +1603,7 @@
 .devotional-verse-ref {
     font-size: 13px;
     font-weight: 700;
-    color: var(--primary-deep-olive);
+    color: var(--olive-text);
 }
 
 .devotional-prayer-block {
@@ -1614,7 +1616,7 @@
 }
 
 .devotional-prayer-block i {
-    color: var(--primary-deep-olive);
+    color: var(--olive-text);
     font-size: 16px;
     margin-top: 2px;
 }

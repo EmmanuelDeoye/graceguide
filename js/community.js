@@ -871,15 +871,15 @@ async function renderViewProfilePage() {
                     ` : `
                     <div class="flex gap-2" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;">
                         <div class="text-center" style="background: rgba(48,72,58,0.08); padding: 16px; border-radius: 12px;">
-                            <div style="font-size: 28px; font-weight: 800; color: var(--primary-deep-olive);">${chaptersRead}</div>
+                            <div style="font-size: 28px; font-weight: 800; color: var(--olive-text);">${chaptersRead}</div>
                             <div style="font-size: 11px; color: var(--text-slate);">Chapters Read</div>
                         </div>
                         <div class="text-center" style="background: rgba(48,72,58,0.08); padding: 16px; border-radius: 12px;">
-                            <div style="font-size: 28px; font-weight: 800; color: var(--primary-deep-olive);">${bookmarksCount}</div>
+                            <div style="font-size: 28px; font-weight: 800; color: var(--olive-text);">${bookmarksCount}</div>
                             <div style="font-size: 11px; color: var(--text-slate);">Bookmarks</div>
                         </div>
                         <div class="text-center" style="background: rgba(48,72,58,0.08); padding: 16px; border-radius: 12px;">
-                            <div style="font-size: 28px; font-weight: 800; color: var(--primary-deep-olive);">${notesCount}</div>
+                            <div style="font-size: 28px; font-weight: 800; color: var(--olive-text);">${notesCount}</div>
                             <div style="font-size: 11px; color: var(--text-slate);">Notes</div>
                         </div>
                     </div>
@@ -1571,15 +1571,15 @@ function renderProfilePage() {
                 <h3 style="font-weight: 700; margin-bottom: 16px;">Your Journey</h3>
                 <div class="flex gap-2" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;">
                     <div class="text-center" style="background: rgba(48,72,58,0.08); padding: 16px; border-radius: 12px;">
-                        <div style="font-size: 28px; font-weight: 800; color: var(--primary-deep-olive);">${AppState.readingHistory.length || 0}</div>
+                        <div style="font-size: 28px; font-weight: 800; color: var(--olive-text);">${AppState.readingHistory.length || 0}</div>
                         <div style="font-size: 11px; color: var(--text-slate);">Chapters Read</div>
                     </div>
                     <div class="text-center" style="background: rgba(48,72,58,0.08); padding: 16px; border-radius: 12px;">
-                        <div style="font-size: 28px; font-weight: 800; color: var(--primary-deep-olive);">${AppState.bookmarks.length || 0}</div>
+                        <div style="font-size: 28px; font-weight: 800; color: var(--olive-text);">${AppState.bookmarks.length || 0}</div>
                         <div style="font-size: 11px; color: var(--text-slate);">Bookmarks</div>
                     </div>
                     <div class="text-center" style="background: rgba(48,72,58,0.08); padding: 16px; border-radius: 12px;">
-                        <div style="font-size: 28px; font-weight: 800; color: var(--primary-deep-olive);">${AppState.notes.length || 0}</div>
+                        <div style="font-size: 28px; font-weight: 800; color: var(--olive-text);">${AppState.notes.length || 0}</div>
                         <div style="font-size: 11px; color: var(--text-slate);">Notes</div>
                     </div>
                 </div>
@@ -1852,15 +1852,15 @@ async function fetchAndRenderMyQuizStats() {
             <h3 style="font-weight: 700; margin-bottom: 16px;"><i class="fas fa-trophy"></i> Quiz Performance</h3>
             <div class="profile-quiz-stats-grid mb-3">
                 <div class="text-center" style="background: rgba(48,72,58,0.08); padding: 16px; border-radius: 12px;">
-                    <div style="font-size: 24px; font-weight: 800; color: var(--primary-deep-olive);">${allTime?.totalQuizzes ?? history.length}</div>
+                    <div style="font-size: 24px; font-weight: 800; color: var(--olive-text);">${allTime?.totalQuizzes ?? history.length}</div>
                     <div style="font-size: 11px; color: var(--text-slate);">Quizzes Taken</div>
                 </div>
                 <div class="text-center" style="background: rgba(48,72,58,0.08); padding: 16px; border-radius: 12px;">
-                    <div style="font-size: 24px; font-weight: 800; color: var(--primary-deep-olive);">${allTime?.accumulatedPercentage ?? 0}%</div>
+                    <div style="font-size: 24px; font-weight: 800; color: var(--olive-text);">${allTime?.accumulatedPercentage ?? 0}%</div>
                     <div style="font-size: 11px; color: var(--text-slate);">Accumulated Score</div>
                 </div>
                 <div class="text-center" style="background: rgba(48,72,58,0.08); padding: 16px; border-radius: 12px;">
-                    <div style="font-size: 24px; font-weight: 800; color: var(--primary-deep-olive);">${allTime?.totalScore ?? 0}/${allTime?.totalPossible ?? 0}</div>
+                    <div style="font-size: 24px; font-weight: 800; color: var(--olive-text);">${allTime?.totalScore ?? 0}/${allTime?.totalPossible ?? 0}</div>
                     <div style="font-size: 11px; color: var(--text-slate);">Total Points</div>
                 </div>
             </div>
@@ -2434,6 +2434,9 @@ function renderSettingsPage() {
                 <h3 style="font-weight: 600; margin-bottom: 16px;">About</h3>
                 <p style="line-height: 1.6; margin-bottom: 8px;">GraceGuide v${GRACEGUIDE_WEB_VERSION}</p>
                 <p style="font-size: 12px; color: var(--text-slate);">Your AI Christian Companion</p>
+                <button class="btn btn-outline btn-sm btn-block mt-3" id="settings-whats-new" onclick="showWhatsNew()">
+                    <i class="fas fa-gift"></i> What's New
+                </button>
                 <button class="btn btn-outline btn-sm btn-block mt-3" onclick="navigateTo('about')">
                     <i class="fas fa-circle-info"></i> About Us &amp; Contact
                 </button>

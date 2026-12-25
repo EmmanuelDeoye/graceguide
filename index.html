@@ -13,11 +13,11 @@
     <link rel="icon" type="image/png" sizes="512x512" href="img/icons/icon-512.png">
     <link rel="apple-touch-icon" href="img/icons/apple-touch-icon.png">
     <title>GRACEGUIDE — AI Christian Companion </title>
-    <link rel="stylesheet" href="css/base.css?v=1.9.6">
-    <link rel="stylesheet" href="css/pages.css?v=1.9.6">
-    <link rel="stylesheet" href="css/features.css?v=1.9.6">
-    <link rel="stylesheet" href="css/desktop.css?v=1.9.6">
-    <link rel="stylesheet" href="css/glass.css?v=1.9.6">
+    <link rel="stylesheet" href="css/base.css?v=1.9.6.1">
+    <link rel="stylesheet" href="css/pages.css?v=1.9.6.1">
+    <link rel="stylesheet" href="css/features.css?v=1.9.6.1">
+    <link rel="stylesheet" href="css/desktop.css?v=1.9.6.1">
+    <link rel="stylesheet" href="css/glass.css?v=1.9.6.1">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -56,6 +56,10 @@
                     </button>
                     <button id="back-btn" class="icon-btn hidden" aria-label="Back">
                         <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <!-- Blinks until this person opens it; back with the next update (js/whats-new.js). -->
+                    <button id="whats-new-btn" class="icon-btn whats-new-btn hidden" aria-label="What's New">
+                        <i class="fas fa-gift"></i>
                     </button>
                     <button id="notif-btn" class="icon-btn" aria-label="Notifications">
                         <i class="fas fa-bell"></i>
@@ -97,6 +101,13 @@
                     <a href="admin.html" id="drawer-link-admin" class="drawer-link hidden" target="_blank" rel="noopener"><i class="fas fa-user-shield"></i> Admin Dashboard</a>
                 </nav>
                 <div class="drawer-footer">
+                    <!-- Phones: the bottom bar's four pages, shown here on pages where the bar is hidden. -->
+                    <div class="drawer-tabs">
+                        <a href="#/home" class="drawer-link" data-route="home"><i class="fas fa-home"></i> Home</a>
+                        <a href="#/challenge" class="drawer-link" data-route="challenge"><span class="nav-icon-wrap"><i class="fas fa-flag-checkered"></i><span class="nav-dot challenge-nav-dot hidden"></span></span> Challenge</a>
+                        <a href="#/prayer-wall" class="drawer-link" data-route="prayer-wall"><i class="fas fa-hands-praying"></i> Prayer</a>
+                        <a href="#/space" class="drawer-link" data-route="space"><i class="fas fa-compass"></i> Space</a>
+                    </div>
                     <!-- The Bible games are a separate app: a small card, not a GraceGuide page. -->
                     <a href="/play/" class="graceplay-card" target="_blank" rel="noopener" aria-label="Open GracePlay, the Bible games app">
                         <span class="graceplay-icon"><i class="fas fa-gamepad"></i></span>
@@ -135,6 +146,11 @@
                 </a>
             </nav>
 
+            <!-- Where the bottom bar is hidden: tap this to bring it up for a few seconds (js/core.js). -->
+            <button id="nav-peek-btn" class="nav-peek-btn" type="button" aria-label="Show the bottom bar" aria-controls="bottom-nav" aria-expanded="false">
+                <i class="fas fa-chevron-up"></i>
+            </button>
+
             <!-- Shepherd: a floating button on every screen (drag it to the left or right edge).
                  Tapping it opens Shepherd over the current page; minimising folds it back into the button. -->
             <button id="shepherd-fab" class="shepherd-fab" type="button" aria-label="Open Shepherd">
@@ -165,19 +181,20 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging-compat.js"></script>
 
     <!-- Main Application Script -->
-    <script src="js/config.js?v=1.9.6"></script>
-    <script src="js/core.js?v=1.9.6"></script>
-    <script src="js/features.js?v=1.9.6"></script>
-    <script src="js/streaks.js?v=1.9.6"></script>
-    <script src="js/community.js?v=1.9.6"></script>
-    <script src="js/belonging.js?v=1.9.6"></script>
-    <script src="js/presence.js?v=1.9.6"></script>
-    <script src="js/messaging.js?v=1.9.6"></script>
-    <script src="js/quiz.js?v=1.9.6"></script>
-    <script src="js/sharecards.js?v=1.9.6"></script>
-    <script src="js/challenge.js?v=1.9.6"></script>
-    <script src="js/shepherd-voice.js?v=1.9.6"></script>
-    <script src="js/shepherd-float.js?v=1.9.6"></script>
-    <script src="js/pwa.js?v=1.9.6"></script>
+    <script src="js/config.js?v=1.9.6.1"></script>
+    <script src="js/core.js?v=1.9.6.1"></script>
+    <script src="js/features.js?v=1.9.6.1"></script>
+    <script src="js/streaks.js?v=1.9.6.1"></script>
+    <script src="js/community.js?v=1.9.6.1"></script>
+    <script src="js/belonging.js?v=1.9.6.1"></script>
+    <script src="js/presence.js?v=1.9.6.1"></script>
+    <script src="js/messaging.js?v=1.9.6.1"></script>
+    <script src="js/quiz.js?v=1.9.6.1"></script>
+    <script src="js/sharecards.js?v=1.9.6.1"></script>
+    <script src="js/challenge.js?v=1.9.6.1"></script>
+    <script src="js/shepherd-voice.js?v=1.9.6.1"></script>
+    <script src="js/shepherd-float.js?v=1.9.6.1"></script>
+    <script src="js/whats-new.js?v=1.9.6.1"></script>
+    <script src="js/pwa.js?v=1.9.6.1"></script>
 </body>
 </html>

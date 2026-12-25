@@ -40,8 +40,13 @@
         var bar = document.getElementById('top-bar');
         if (bar) top = Math.max(top, bar.getBoundingClientRect().bottom + 10);
         var nav = document.getElementById('bottom-nav');
-        if (nav && getComputedStyle(nav).display !== 'none') { var nr = nav.getBoundingClientRect(); if (nr.height) bottom = Math.min(bottom, nr.top - s - 12); }
-        if (COMPOSER_ROUTES.indexOf(AppState.currentRoute) !== -1) bottom = Math.min(bottom, h - s - 150);
+        // Where the bar rests, not where it is right now: it may be part-way through sliding in or out.
+        var rootCls = document.documentElement.classList;
+        if (nav && (!rootCls.contains('nav-hidden') || rootCls.contains('nav-peek'))) {
+            var ns = getComputedStyle(nav);
+            if (ns.display !== 'none' && nav.offsetHeight) bottom = Math.min(bottom, h - nav.offsetHeight - (parseFloat(ns.bottom) || 0) - s - 12);
+        }
+        if (COMPOSER_ROUTES.indexOf(AppState.currentRoute) !== -1) bottom = Math.min(bottom, h - s - 100);
         if (bottom < top) bottom = top;
         return { left: left, right: right, top: top, bottom: bottom };
     }
@@ -138,7 +143,7 @@
             if (typeof showToast === 'function') showToast('🕊️ Shepherd replied. Tap the dove to read it.', 'info');
         },
         onVoiceState: function (state) { if (fab) fab.classList.toggle('speaking', state === 'playing' && !AppState.shepherdOpen); },
-        reposition: function () { place(false); },
+        reposition: function () { place(true); }, // glides with the bottom bar as it slides in or out
         /** Forget what was drawn (e.g. after signing out) so the next open draws it fresh. */
         reset: function () { rendered = false; }
     };

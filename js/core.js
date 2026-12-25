@@ -809,11 +809,12 @@ function shouldGateForEmailVerification(user) {
 
 function renderEmailVerificationGate() {
     AppState.currentRoute = 'verify-email';
+    document.documentElement.classList.remove('nav-hidden', 'nav-peek');
     if (DOM.bottomNav) DOM.bottomNav.style.display = 'none';
     DOM.pageContainer.innerHTML = `
         <div style="min-height: 65vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding: 32px 20px;">
             <div style="width:72px; height:72px; border-radius:50%; background: rgba(48,72,58,0.1); display:flex; align-items:center; justify-content:center; margin-bottom:20px;">
-                <i class="fas fa-envelope-circle-check" style="font-size:30px; color: var(--primary-deep-olive);"></i>
+                <i class="fas fa-envelope-circle-check" style="font-size:30px; color: var(--olive-text);"></i>
             </div>
             <h2 style="margin-bottom:8px;">Verify Your Email</h2>
             <p class="text-muted" style="max-width: 320px; margin-bottom: 4px; line-height:1.6;">
@@ -1674,10 +1675,43 @@ function updateNavigation(route) {
         const isMainTab = MAIN_TAB_ROUTES.includes(route);
         DOM.backBtn.classList.toggle('hidden', isMainTab);
     }
+    // The bottom bar belongs to its own four pages. Everywhere else (Bible, Study Planner,
+    // Community, Chats, Talk to Someone, Settings, About Us...) it slides down out of the way,
+    // the page uses the space, and its four pages are at the foot of the menu (css/glass.css).
+    document.documentElement.classList.toggle('nav-hidden', !MAIN_TAB_ROUTES.includes(route));
+    // An open conversation keeps its message box clear: no "show the bar" button there.
+    document.documentElement.classList.toggle('no-nav-peek', route === 'dm-thread' || route === 'group-chat');
+    setNavPeek(false);
     // The floating Shepherd keeps clear of each page's bars and message boxes.
     if (window.ShepherdFloat) setTimeout(() => ShepherdFloat.reposition(), 0);
     if (typeof refreshChallengeNavDot === 'function') refreshChallengeNavDot();
 }
+
+/* ---- The bottom bar, on request ----
+   On pages where the bar is hidden, the small button at the bottom middle brings it up. It
+   slides away again after a few seconds, when the page is scrolled, or on the next page. */
+const NAV_PEEK_MS = 4000;
+let navPeekTimer = null;
+let navPeekSince = 0;
+function setNavPeek(on) {
+    clearTimeout(navPeekTimer);
+    const root = document.documentElement;
+    const changed = root.classList.contains('nav-peek') !== on;
+    root.classList.toggle('nav-peek', on);
+    if (on) {
+        navPeekSince = Date.now();
+        navPeekTimer = setTimeout(() => setNavPeek(false), NAV_PEEK_MS);
+    }
+    if (!changed) return;
+    const btn = document.getElementById('nav-peek-btn');
+    if (btn) btn.setAttribute('aria-expanded', String(on));
+    if (window.ShepherdFloat) ShepherdFloat.reposition(); // the dove makes room for the bar
+}
+document.getElementById('nav-peek-btn')?.addEventListener('click', () => setNavPeek(true));
+document.addEventListener('scroll', () => {
+    // (The first moment is ignored: a page still gliding when the button is tapped would hide it at once.)
+    if (document.documentElement.classList.contains('nav-peek') && Date.now() - navPeekSince > 350) setNavPeek(false);
+}, { capture: true, passive: true });
 
 // The bottom bar's four pages (Shepherd is the floating button, js/shepherd-float.js).
 const MAIN_TAB_ROUTES = ['home', 'challenge', 'prayer-wall', 'space'];
@@ -1889,7 +1923,7 @@ async function renderSharedDevotionalPage() {
 
             ${share.prayerPoints && share.prayerPoints.length > 0 ? `
                 <div class="card mb-3">
-                    <h3 style="font-weight: 700; margin-bottom: 12px;"><i class="fas fa-hands-praying" style="color: var(--primary-deep-olive);"></i> Prayer Points</h3>
+                    <h3 style="font-weight: 700; margin-bottom: 12px;"><i class="fas fa-hands-praying" style="color: var(--olive-text);"></i> Prayer Points</h3>
                     <ul class="devotional-prayer-points">
                         ${share.prayerPoints.map(point => `
                             <li><i class="fas fa-circle-dot"></i> <span>${escapeHtml(point)}</span></li>
@@ -2790,7 +2824,7 @@ async function renderDevotionalPage() {
 
             ${devotional.prayerPoints && devotional.prayerPoints.length > 0 ? `
                 <div class="card mb-3">
-                    <h3 style="font-weight: 700; margin-bottom: 12px;"><i class="fas fa-hands-praying" style="color: var(--primary-deep-olive);"></i> Prayer Points</h3>
+                    <h3 style="font-weight: 700; margin-bottom: 12px;"><i class="fas fa-hands-praying" style="color: var(--olive-text);"></i> Prayer Points</h3>
                     <ul class="devotional-prayer-points">
                         ${devotional.prayerPoints.map(point => `
                             <li><i class="fas fa-circle-dot"></i> <span>${escapeHtml(point)}</span></li>

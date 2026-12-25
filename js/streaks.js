@@ -81,7 +81,7 @@
 
     // ---------- the one GraceGuide streak + Grace Day (1.9.6) ----------
     // Any faith action keeps it alive: finishing the devotional, a Study Planner day, reading a
-    // Bible chapter, posting in Space, finishing the Weekly Quiz, or playing in GraceGuide Play.
+    // Bible chapter, posting in Space, finishing the Weekly Quiz, or playing in GracePlay.
     // Miss ONE day and a Grace Day covers it automatically, once per week (Monday to Sunday).
     // Stored at users/{uid}/dailyStreak = { c, last: 'YYYY-MM-DD' (local day), best, graceWeek }.
 
@@ -283,7 +283,7 @@
 
     /**
      * My one-streak record, read fresh. The first time (no record yet) it is started from my best
-     * live old streak, so nobody loses their run. A game played in GraceGuide Play (a separate app)
+     * live old streak, so nobody loses their run. A game played in GracePlay (a separate app)
      * counts too: its last play day, if newer, is added here. `game` = games/profiles/{uid}, if read.
      */
     async function loadDailyStreak(game) {
@@ -425,7 +425,7 @@
             '<p style="font-size:28px; font-weight:800; margin:4px 0;">' + st.count + ' day' + (st.count === 1 ? '' : 's') + '</p>' +
             (best > st.count ? '<p class="text-muted" style="font-size:13px; margin-bottom:10px;">Best: ' + best + ' days</p>' : '') +
             '<p style="font-size:14px; margin:10px 0 6px;"><strong>Any one of these keeps it going each day:</strong></p>' +
-            '<p class="text-muted" style="font-size:14px; line-height:1.7;">Say Amen to Today\'s Word<br>Finish the Daily Devotional<br>Complete a Study Planner day<br>Read a Bible chapter<br>Post in Space<br>Pray on the Prayer Wall<br>Finish the Weekly Quiz<br>Play in GraceGuide Play</p>' +
+            '<p class="text-muted" style="font-size:14px; line-height:1.7;">Say Amen to Today\'s Word<br>Finish the Daily Devotional<br>Complete a Study Planner day<br>Read a Bible chapter<br>Post in Space<br>Pray on the Prayer Wall<br>Finish the Weekly Quiz<br>Play in GracePlay</p>' +
             '<p style="font-size:14px; margin:12px 0 4px;"><strong><i class="fas fa-shield-heart"></i> Grace Day</strong></p>' +
             '<p class="text-muted" style="font-size:14px;">Everyone has a bad day. If you miss one day, a Grace Day covers it on its own, once a week. ' +
             (st.graceLeft ? 'You have one this week.' : 'You have used this week\'s; a new one comes on Monday.') + '</p>');

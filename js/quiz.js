@@ -827,7 +827,7 @@ function renderQuizActiveState() {
             </div>
 
             <div class="card text-center">
-                <i class="fas fa-book-bible" style="font-size: 40px; color: var(--primary-deep-olive); margin-bottom: 12px;"></i>
+                <i class="fas fa-book-bible" style="font-size: 40px; color: var(--olive-text); margin-bottom: 12px;"></i>
                 <h3 style="margin-bottom: 8px;">Ready when you are</h3>
                 <p class="text-muted" style="margin-bottom: 16px;">${questionCount} question${questionCount === 1 ? '' : 's'} • ${timerMinutes} minute timer once you start • one attempt only</p>
                 <button class="btn btn-primary btn-block" onclick="startQuizAttempt()">
@@ -1010,7 +1010,7 @@ function renderQuizResultScreen(result, alreadyTaken, wasAutoSubmit) {
     DOM.pageContainer.innerHTML = `
         <div class="quiz-page-container">
             <div class="card text-center">
-                <i class="fas fa-circle-check" style="font-size: 44px; color: var(--primary-deep-olive); margin-bottom: 12px;"></i>
+                <i class="fas fa-circle-check" style="font-size: 44px; color: var(--olive-text); margin-bottom: 12px;"></i>
                 <h3 style="margin-bottom: 4px;">${alreadyTaken ? "You've already taken this round" : 'Quiz submitted!'}</h3>
                 ${wasAutoSubmit ? `<p class="text-muted" style="margin-bottom: 12px;">Time ran out, so your answers were submitted automatically.</p>` : ''}
                 <div class="quiz-result-score">${result.score}<span>/${result.total}</span></div>

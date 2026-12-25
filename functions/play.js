@@ -18,10 +18,11 @@ const K_BOT = 16;            // games against the computer count at half weight
 const BASE_WINDOW = 150;     // rating gap allowed at once…
 const WINDOW_PER_SEC = 25;   // …widening by this much every second of waiting
 const QUEUE_STALE_MS = 60 * 1000;
-const GAMES = ['tray', 'lab', 'tiles', 'land'];
-const TURN_GAMES = new Set(['tiles', 'land']);
+// GracePlay 3: every game is played by both players at the same time on the same seed.
+const GAMES = ['sling', 'runner', 'babel', 'jericho', 'scribe', 'pairs', 'manna', 'torches'];
+const TURN_GAMES = new Set();
 // The highest score a real round can reach (anything above is rejected as tampering).
-const MAX_SCORE = { tray: 30000, lab: 5000, tiles: 2000, land: 20000 };
+const MAX_SCORE = { sling: 15000, runner: 15000, babel: 20000, jericho: 60000, scribe: 3000, pairs: 30000, manna: 15000, torches: 20000 };
 
 const db = () => admin.database();
 const expected = (a, b) => 1 / (1 + Math.pow(10, (b - a) / 400));

@@ -17,7 +17,7 @@
 
 // Bump this whenever the shell list below changes so old caches get
 // cleaned up and clients pick up the new files.
-const CACHE_VERSION = 'graceguide-shell-v24';
+const CACHE_VERSION = 'graceguide-shell-v25';
 
 const APP_SHELL = [
   '/',
@@ -37,6 +37,7 @@ const APP_SHELL = [
   '/js/challenge.js',
   '/js/shepherd-voice.js',
   '/js/shepherd-float.js',
+  '/js/whats-new.js',
   '/js/presence.js',
   '/js/messaging.js',
   '/js/quiz.js',

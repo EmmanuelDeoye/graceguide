@@ -143,4 +143,80 @@
     }
 
     .toast-container { top: calc(var(--glass-top-end) + 8px); }
+
+    /* The bottom bar slides up on its own four pages and slides down off the screen everywhere
+       else (core.js updateNavigation sets .nav-hidden on <html>). */
+    .bottom-nav {
+        transform: translateY(0);
+        visibility: visible;
+        transition: transform 0.34s cubic-bezier(0.22, 0.8, 0.3, 1), visibility 0s;
+    }
+    .nav-hidden:not(.nav-peek) .bottom-nav {
+        transform: translateY(calc(100% + env(safe-area-inset-bottom, 0px) + 48px)); /* its margin and shadow too */
+        visibility: hidden;
+        pointer-events: none;
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.8, 0.4), visibility 0s linear 0.3s;
+    }
+    /* Pages, chats and the Bible's verse bar reach down into the space it leaves. */
+    :root.nav-hidden { --glass-bottom-end: calc(env(safe-area-inset-bottom, 0px) + 4px); }
+}
+@media (max-width: 1023px) and (prefers-reduced-motion: reduce) {
+    .bottom-nav, .nav-hidden:not(.nav-peek) .bottom-nav, .nav-peek-btn { transition: none !important; }
+}
+
+/* The small button at the bottom middle that brings the bar up while it is away. */
+.nav-peek-btn { display: none; }
+@media (max-width: 1023px) {
+    .nav-peek-btn {
+        position: fixed;
+        left: calc(50% - 23px);
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+        width: 46px;
+        height: 46px;
+        display: grid;
+        place-items: center;
+        padding: 0;
+        z-index: 99;
+        border-radius: 50%;
+        border: 1px solid var(--glass-edge);
+        background: var(--glass-bar);
+        box-shadow: var(--glass-shine), 0 8px 22px rgba(32, 37, 34, 0.2);
+        backdrop-filter: var(--glass-blur);
+        -webkit-backdrop-filter: var(--glass-blur);
+        color: var(--olive-text);
+        font-size: 17px;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(24px) scale(0.6);
+        transition: opacity 0.2s ease, transform 0.25s ease, visibility 0s linear 0.25s;
+    }
+    [data-theme="dark"] .nav-peek-btn { color: var(--accent-muted-gold); }
+    .nav-hidden:not(.nav-peek):not(.no-nav-peek) .nav-peek-btn {
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+        transition: opacity 0.25s ease 0.15s, transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s, visibility 0s;
+    }
+    /* Out of the way of the Bible's verse bar, and while typing. */
+    :root.nav-hidden:has(.verse-select-bar) .nav-peek-btn,
+    :root.nav-hidden:has(.page-container input:focus, .page-container textarea:focus) .nav-peek-btn { opacity: 0; visibility: hidden; }
+    /* The end of a page can scroll clear of the button. */
+    .nav-hidden .page-container { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 76px); }
+}
+
+/* The bottom bar's four pages, at the foot of the menu while the bar is away (phones and tablets). */
+.drawer-tabs { display: none; }
+@media (max-width: 1023px) {
+    .nav-hidden .drawer-tabs { display: flex; justify-content: space-between; margin-bottom: 10px; }
+    .drawer-tabs .drawer-link {
+        flex: 1;
+        flex-direction: column;
+        gap: 5px;
+        padding: 8px 2px;
+        font-size: 11.5px;
+        text-align: center;
+    }
+    .drawer-tabs .drawer-link i { width: auto; font-size: 18px; }
 }
